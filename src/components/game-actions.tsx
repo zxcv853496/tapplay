@@ -1,0 +1,127 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ExternalLink, Heart, Link2, Share2 } from "lucide-react";
+import { toast } from "sonner";
+import { getBrowserSupabase } from "@/lib/supabase/client";
+import { getVisitorId } from "@/lib/visitor";
+import { useAuth } from "@/components/auth-provider";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { formatCount } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+export function PlayButton({ gameId, url, broken }: { gameId: string; url: string; broken: boolean }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Button
+        asChild
+        size="lg"
+        className="h-12 w-full bg-brand text-base text-brand-foreground hover:bg-brand/90 sm:w-auto sm:px-8"
+      >
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          onClick={() => {
+            getBrowserSupabase().rpc("record_play", { p_game_id: gameId, p_visitor_id: getVisitorId() }).then(() => {});
+          }}
+        >
+          開始遊玩
+          <ExternalLink aria-hidden="true" />
+          <span className="sr-only">（另開新分頁到遊戲官網）</span>
+        </a>
+      </Button>
+      {broken && <p className="text-sm text-destructive">這款遊戲的網址可能暫時無法連線。</p>}
+    </div>
+  );
+}
+
+export function LikeButton({ gameId, initialCount }: { gameId: string; initialCount: number }) {
+  const { user, ensureSession } = useAuth();
+  const supabase = getBrowserSupabase();
+  const [liked, setLiked] = useState(false);
+  const [count, setCount] = useState(initialCount);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    supabase
+      .from("game_likes")
+      .select("game_id")
+      .eq("game_id", gameId)
+      .eq("user_id", user.id)
+      .maybeSingle()
+      .then(({ data }) => setLiked(!!data));
+  }, [user, gameId, supabase]);
+  const isLiked = !!user && liked;
+
+  const toggle = async () => {
+    setBusy(true);
+    const next = !isLiked;
+    setLiked(next);
+    setCount((c) => c + (next ? 1 : -1));
+    try {
+      const uid = await ensureSession();
+      const { error } = next
+        ? await supabase.from("game_likes").insert({ game_id: gameId, user_id: uid })
+        : await supabase.from("game_likes").delete().eq("game_id", gameId).eq("user_id", uid);
+      if (error && error.code !== "23505") throw error;
+    } catch {
+      setLiked(!next);
+      setCount((c) => c + (next ? -1 : 1));
+      toast.error("操作失敗，請稍後再試");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Button variant="outline" size="lg" className="h-12" onClick={toggle} disabled={busy} aria-pressed={isLiked}>
+      <Heart className={cn("transition-colors", isLiked && "fill-red-500 text-red-500")} aria-hidden="true" />
+      {isLiked ? "已喜歡" : "喜歡"}
+      <span className="tabular-nums text-muted-foreground">{formatCount(count)}</span>
+    </Button>
+  );
+}
+
+export function ShareButton({ title, path }: { title: string; path: string }) {
+  const getUrl = () => `${window.location.origin}${path}`;
+  const open = (href: string) => window.open(href, "_blank", "noopener,noreferrer");
+  const text = `來玩「${title}」！`;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline" size="lg" className="h-12">
+          <Share2 aria-hidden="true" />
+          分享
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuItem
+          onSelect={async () => {
+            await navigator.clipboard.writeText(getUrl());
+            toast.success("連結已複製");
+          }}
+        >
+          <Link2 aria-hidden="true" /> 複製連結
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => open(`https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(getUrl())}`)}>
+          LINE
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => open(`https://www.threads.net/intent/post?text=${encodeURIComponent(`${text} ${getUrl()}`)}`)}>
+          Threads
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(getUrl())}`)}>
+          Facebook
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
