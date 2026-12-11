@@ -50,6 +50,9 @@ export function LikeButton({ gameId, initialCount }: { gameId: string; initialCo
   const [busy, setBusy] = useState(false);
   // 每次按下都 +1；查詢結果回來時若已經按過，代表資料可能是舊的，就不覆蓋
   const opRef = useRef(0);
+  // 按下後到寫入完成之前，不去讀資料庫的狀態（第一次按會順便建立遊客身分，讀到的會是寫入前的舊資料）
+  const busyRef = useRef(false);
+  const userId = user?.id;
 
   // 頁面上的數字來自快取，載入後再跟資料庫對一次
   useEffect(() => {
@@ -64,22 +67,23 @@ export function LikeButton({ gameId, initialCount }: { gameId: string; initialCo
   }, [gameId, supabase]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId || busyRef.current) return;
     const op = opRef.current;
     supabase
       .from("game_likes")
       .select("game_id")
       .eq("game_id", gameId)
-      .eq("user_id", user.id)
+      .eq("user_id", userId)
       .maybeSingle()
       .then(({ data }) => {
         if (op === opRef.current) setLiked(!!data);
       });
-  }, [user, gameId, supabase]);
+  }, [userId, gameId, supabase]);
   const isLiked = !!user && liked;
 
   const toggle = async () => {
     opRef.current += 1;
+    busyRef.current = true;
     setBusy(true);
     const next = !isLiked;
     setLiked(next);
@@ -95,6 +99,7 @@ export function LikeButton({ gameId, initialCount }: { gameId: string; initialCo
       setCount((c) => Math.max(0, c + (next ? -1 : 1)));
       toast.error("操作失敗，請稍後再試");
     } finally {
+      busyRef.current = false;
       setBusy(false);
     }
   };

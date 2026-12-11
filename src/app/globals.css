@@ -138,6 +138,8 @@
   }
   html {
     @apply font-sans;
+    /* 頂部固定導覽列的高度，避免錨點與捲動定位被蓋住 */
+    scroll-padding-top: 4.5rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
