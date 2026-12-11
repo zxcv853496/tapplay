@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
+import { toast } from "sonner";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { getVisitorId } from "@/lib/visitor";
 import type { Profile } from "@/lib/types";
@@ -46,6 +47,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (session?.user) loadProfile(session.user.id);
       else setProfile(null);
     });
+    // Google 登入／綁定回來後的狀態：失敗提示，或已是會員時改成直接登入
+    const url = new URL(window.location.href);
+    const retry = url.searchParams.get("auth_retry");
+    const failed = url.searchParams.get("auth_error");
+    if (retry || failed) {
+      url.searchParams.delete("auth_retry");
+      url.searchParams.delete("auth_error");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      if (retry === "google") {
+        toast.info("這個 Google 帳號已經是會員，改為直接登入（遊客時的紀錄不會合併）");
+        supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: `${url.origin}/auth/callback?next=${encodeURIComponent(url.pathname)}` },
+        });
+      } else {
+        toast.error("Google 登入沒有完成，請再試一次");
+      }
+    }
     // 每日不重複訪客
     supabase.rpc("record_visit", { p_visitor_id: getVisitorId() }).then(() => {});
     return () => sub.subscription.unsubscribe();
@@ -82,10 +101,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(window.location.pathname)}`;
     if (user?.is_anonymous) {
       // 遊客綁定 Google：保留同一個 user id，留言與喜歡自動帶過去
+      // 若這個 Google 帳號已經是會員，Supabase 會帶 identity_already_exists 回到 /auth/callback，再改成直接登入
       const { error } = await supabase.auth.linkIdentity({ provider: "google", options: { redirectTo } });
-      if (!error) return;
-      // 這個 Google 帳號已經是會員：改成直接登入（遊客紀錄不會合併）
-      if (!/already|exists/i.test(error.message)) throw error;
+      if (error) throw error;
+      return;
     }
     const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
     if (error) throw error;

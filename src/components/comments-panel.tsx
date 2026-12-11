@@ -53,11 +53,14 @@ export function CommentsPanel({ gameId }: { gameId: string }) {
     () =>
       supabase
         .from("comments")
-        .select("id, game_id, user_id, parent_id, body, is_hidden, created_at, profiles(nickname, avatar_seed), comment_likes(count)")
+        .select("id, game_id, user_id, parent_id, body, is_hidden, created_at, profiles!comments_user_id_fkey(nickname, avatar_seed), comment_likes(count)")
         .eq("game_id", gameId)
         .order("created_at", { ascending: true })
         .limit(500)
-        .then(({ data }) => (data as unknown as CommentRow[]) ?? []),
+        .then(({ data, error }) => {
+          if (error) console.error("載入留言失敗", error);
+          return (data as unknown as CommentRow[]) ?? [];
+        }),
     [supabase, gameId],
   );
 

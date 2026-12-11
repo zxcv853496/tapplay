@@ -21,7 +21,7 @@ export function ChatTicker() {
   useEffect(() => {
     getBrowserSupabase()
       .from("comments")
-      .select("id, body, games(slug, title), profiles(nickname, avatar_seed)")
+      .select("id, body, games(slug, title), profiles!comments_user_id_fkey(nickname, avatar_seed)")
       .eq("is_hidden", false)
       .order("created_at", { ascending: false })
       .limit(10)

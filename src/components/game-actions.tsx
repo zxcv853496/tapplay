@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Heart, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { getBrowserSupabase } from "@/lib/supabase/client";
@@ -48,24 +48,42 @@ export function LikeButton({ gameId, initialCount }: { gameId: string; initialCo
   const [liked, setLiked] = useState(false);
   const [count, setCount] = useState(initialCount);
   const [busy, setBusy] = useState(false);
+  // 每次按下都 +1；查詢結果回來時若已經按過，代表資料可能是舊的，就不覆蓋
+  const opRef = useRef(0);
+
+  // 頁面上的數字來自快取，載入後再跟資料庫對一次
+  useEffect(() => {
+    const op = opRef.current;
+    supabase
+      .from("game_likes")
+      .select("game_id", { count: "exact", head: true })
+      .eq("game_id", gameId)
+      .then(({ count: live }) => {
+        if (live != null && op === opRef.current) setCount(live);
+      });
+  }, [gameId, supabase]);
 
   useEffect(() => {
     if (!user) return;
+    const op = opRef.current;
     supabase
       .from("game_likes")
       .select("game_id")
       .eq("game_id", gameId)
       .eq("user_id", user.id)
       .maybeSingle()
-      .then(({ data }) => setLiked(!!data));
+      .then(({ data }) => {
+        if (op === opRef.current) setLiked(!!data);
+      });
   }, [user, gameId, supabase]);
   const isLiked = !!user && liked;
 
   const toggle = async () => {
+    opRef.current += 1;
     setBusy(true);
     const next = !isLiked;
     setLiked(next);
-    setCount((c) => c + (next ? 1 : -1));
+    setCount((c) => Math.max(0, c + (next ? 1 : -1)));
     try {
       const uid = await ensureSession();
       const { error } = next
@@ -74,7 +92,7 @@ export function LikeButton({ gameId, initialCount }: { gameId: string; initialCo
       if (error && error.code !== "23505") throw error;
     } catch {
       setLiked(!next);
-      setCount((c) => c + (next ? -1 : 1));
+      setCount((c) => Math.max(0, c + (next ? -1 : 1)));
       toast.error("操作失敗，請稍後再試");
     } finally {
       setBusy(false);
