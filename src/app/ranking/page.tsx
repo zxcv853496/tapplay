@@ -9,8 +9,9 @@ import { cn } from "@/lib/utils";
 
 
 export const metadata: Metadata = {
-  title: "熱門排行",
-  description: "依遊玩次數與喜歡數排出的網頁遊戲排行榜，分本週熱門與總排行。",
+  title: "網頁遊戲排行榜｜本週熱門與總排行",
+  description: "依玩家遊玩次數與喜歡數排出的網頁遊戲排行榜，分本週熱門與總排行，也能依 MMORPG、倖存者、放置等分類查看，點了就玩不用下載。",
+  alternates: { canonical: "/ranking" },
 };
 
 async function RankingContent({ searchParams }: Pick<PageProps<"/ranking">, "searchParams">) {

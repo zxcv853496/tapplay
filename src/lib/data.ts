@@ -3,10 +3,11 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getPublicSupabase } from "@/lib/supabase/server";
 import { applyAutoBadges } from "@/lib/auto-badges";
+import { gameAliases } from "@/lib/seo";
 import { EMPTY_STATS, type Category, type Game, type GameDetail, type GameStats } from "@/lib/types";
 
 const GAME_COLUMNS =
-  "id, slug, title, summary, description, url, author, cover_url, preview_video_url, badge, is_featured, link_status, link_checked_at, status, created_at, game_categories(categories(id, slug, name))";
+  "id, slug, title, summary, description, url, author, cover_url, preview_video_url, badge, is_featured, link_status, link_checked_at, status, created_at, updated_at, game_categories(categories(id, slug, name))";
 
 type RawGame = Omit<Game, "categories" | "stats"> & {
   game_categories: { categories: Game["categories"][number] | null }[];
@@ -16,7 +17,10 @@ function toGame(raw: RawGame, stats: Record<string, GameStats>): Game {
   const { game_categories, ...rest } = raw;
   return {
     ...rest,
-    categories: game_categories.map((gc) => gc.categories).filter((c): c is Game["categories"][number] => !!c),
+    categories: game_categories
+      .map((gc) => gc.categories)
+      .filter((c): c is Game["categories"][number] => !!c)
+      .sort((a, b) => a.id - b.id), // 分類 id 依 sort_order 排，第一個當主分類
     stats: stats[raw.id] ?? EMPTY_STATS,
   };
 }
@@ -104,7 +108,7 @@ export function searchGames(games: Game[], q: string): Game[] {
   const term = q.trim().toLowerCase();
   if (!term) return [];
   return games.filter((g) =>
-    [g.title, g.summary, g.description, g.author ?? "", ...g.categories.map((c) => c.name)]
+    [g.title, g.summary, g.description, g.author ?? "", ...g.categories.map((c) => c.name), ...gameAliases(g)]
       .join(" ")
       .toLowerCase()
       .includes(term),

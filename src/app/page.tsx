@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getAllGames, getCategories, rankGames } from "@/lib/data";
@@ -9,6 +10,11 @@ import { ChatWall } from "@/components/chat-wall";
 import type { Category, Game } from "@/lib/types";
 import { toneForCategory } from "@/lib/tones";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: { absolute: "TapPlay｜免下載網頁遊戲推薦，點了就玩" },
+  alternates: { canonical: "/", languages: { "zh-TW": "/", "x-default": "/" } },
+};
 
 /** 分類區塊：彩色標題＋卡片網格（不用橫向捲動） */
 function CategorySection({ category, games }: { category: Category; games: Game[] }) {

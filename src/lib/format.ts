@@ -23,6 +23,7 @@ export function avatarHue(seed: string): number {
   return h;
 }
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+/** 正式網址。沒設環境變數時也用正式網址，避免 canonical／sitemap 變成 localhost */
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://tapplay.alienaistudio.tw").replace(/\/$/, "");
 export const SITE_NAME = "TapPlay";
 export const SITE_TAGLINE = "點了就玩的網頁遊戲導覽";

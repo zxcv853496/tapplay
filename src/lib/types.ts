@@ -42,6 +42,7 @@ export interface Game {
   /** active=營運中 suspect=疑似關閉（待確認）closed=已關閉（已下架，前台不會出現） */
   status: "active" | "suspect" | "closed";
   created_at: string;
+  updated_at: string;
   categories: Pick<Category, "id" | "slug" | "name">[];
   stats: GameStats;
 }

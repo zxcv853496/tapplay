@@ -1,0 +1,129 @@
+import type { Category, Game } from "@/lib/types";
+import { SITE_NAME, SITE_URL } from "@/lib/format";
+
+/**
+ * 玩家可能拿來搜尋的別名、英文名、俗稱。
+ * 會出現在遊戲頁（「也有人這樣搜尋」）、結構化資料 alternateName 與站內搜尋。
+ * 上架新遊戲時順手補上。
+ */
+export const GAME_ALIASES: Record<string, string[]> = {
+  tuohuang: ["拓荒之地網頁版", "楓之谷倖存者", "楓之谷割草遊戲", "Tuohuang"],
+  emberlight: ["Emberlight Realms", "燼光幻境 MMORPG", "像素風 MMORPG", "網頁版 MMORPG"],
+  pokerogue: ["PokeRogue", "寶可夢 Roguelike", "寶可夢肉鴿", "PokéRogue 中文"],
+  "three-kingdoms-blood-oath": ["三國血盟誓約", "三國天堂", "三國 MMORPG 網頁版"],
+  "aden-reborn": ["亞丁再啟", "天堂 7.6C", "懷舊天堂網頁版", "Back2Aden"],
+  "odyssey-world": ["Odyssey World", "奧德賽世界網頁遊戲", "掛網打寶 MMORPG"],
+  "infinity-ro": ["仙境傳說網頁版", "RO 網頁版", "Ragnarok Online 網頁版"],
+  "ayu-brave-adventure": ["阿峪勇者冒險", "阿峪的勇者", "放置型 MMORPG"],
+  "chick-legend": ["小雞傳說網頁遊戲", "Q 版放置 MMORPG"],
+  harumori: ["Harumori", "暮燈城放置", "放置小鎮遊戲"],
+  "maple-survivors": ["Maple Survivors", "楓之谷倖存者", "楓之谷吸血鬼倖存者"],
+  pokebonk: ["PokeBonk", "3D 寶可夢倖存者", "寶可夢吸血鬼倖存者", "Pokémon Survivors"],
+  "rockmanx-survivors": ["Rockman X Survivors", "Mega Man X Survivors", "洛克人倖存者"],
+  "d2-survivors": ["D2 Survivors", "暗黑破壞神 2 倖存者", "Diablo 2 Survivors", "暗黑倖存者"],
+  "lineage-survivors": ["Lineage Survivors", "天堂割草遊戲", "天堂吸血鬼倖存者"],
+  "ro-survivors": ["RO Survivors", "仙境傳說倖存者", "Ragnarok Survivors"],
+  memoriaro: ["Memoria RO", "仙境傳說 Renewal 網頁版", "RO 網頁伺服器"],
+  pokesurvivor: ["PokeSurvivor", "寶可夢倖存者", "寶可夢彈幕倖存者", "Pokémon Survivor"],
+  "seal-miriel": ["Seal Miriel", "希望 Online", "Seal Online 網頁版", "希望 Online 重製"],
+  linwebgame: ["娜緹夏", "天堂網頁版", "網頁版天堂", "Lineage 網頁版"],
+  "sa-survivors": ["SA Survivors", "石器時代倖存者", "石器時代網頁版"],
+};
+
+export function gameAliases(game: Pick<Game, "slug">): string[] {
+  return GAME_ALIASES[game.slug] ?? [];
+}
+
+/** 分類頁的搜尋標題與介紹文字（給 Google 與第一次來的玩家看） */
+export const CATEGORY_SEO: Record<string, { title: string; intro: string }> = {
+  mmorpg: {
+    title: "MMORPG 網頁遊戲推薦｜免下載線上玩",
+    intro:
+      "想玩線上角色扮演又不想裝客戶端？這裡整理可以直接在瀏覽器開玩的 MMORPG 網頁遊戲，從懷舊天堂、仙境傳說風格到像素風新作都有。和其他玩家同一個伺服器練功、組隊、打世界王，很多還支援離線掛機。",
+  },
+  roguelike: {
+    title: "Roguelike 網頁遊戲推薦｜肉鴿遊戲免下載",
+    intro:
+      "每一局地圖、道具、敵人都不一樣，輸了再來一局也不會膩。這裡收錄可以直接在瀏覽器玩的 Roguelike（肉鴿）網頁遊戲，免安裝，打開就能挑戰。",
+  },
+  survivor: {
+    title: "倖存者割草遊戲推薦｜類吸血鬼倖存者網頁版",
+    intro:
+      "喜歡吸血鬼倖存者那種自動攻擊、走位閃怪、升級選技能的爽快感？這裡整理可以直接在瀏覽器玩的倖存者（survivors-like）割草網頁遊戲，不少是玩家用楓之谷、天堂、仙境傳說、寶可夢等經典題材自製的同人作品。",
+  },
+  rpg: {
+    title: "角色扮演 RPG 網頁遊戲推薦｜免下載線上玩",
+    intro:
+      "培養角色、收集裝備、一路冒險變強。這裡收錄可以直接在瀏覽器玩的角色扮演網頁遊戲，單人、多人、放置都有，電腦打開網頁就能開始。",
+  },
+  idle: {
+    title: "放置掛機網頁遊戲推薦｜離線也能變強",
+    intro:
+      "沒時間一直盯著螢幕？放置掛機遊戲讓角色自己打怪練功，下線後照樣累積成長，回來再調整裝備就好。這裡整理免下載、瀏覽器就能玩的放置網頁遊戲。",
+  },
+  strategy: {
+    title: "策略塔防網頁遊戲推薦｜免下載線上玩",
+    intro: "佈陣、守線、搭配隊伍，用腦袋贏下每一場。這裡收錄可以直接在瀏覽器玩的策略與塔防網頁遊戲。",
+  },
+  casual: {
+    title: "休閒小遊戲推薦｜免下載網頁遊戲隨時玩",
+    intro: "一局幾分鐘，通勤、午休、等人的時候都能玩。這裡整理打開瀏覽器就能玩的休閒網頁小遊戲，不用下載也不用安裝。",
+  },
+  multiplayer: {
+    title: "多人連線網頁遊戲推薦｜找朋友一起玩",
+    intro:
+      "想跟朋友一起玩又不想每個人都裝遊戲？這裡收錄支援多人連線、組隊、公會或合作的網頁遊戲，傳個網址給朋友就能一起開玩。",
+  },
+};
+
+export function categorySeo(cat: Pick<Category, "slug" | "name" | "tagline">) {
+  return (
+    CATEGORY_SEO[cat.slug] ?? {
+      title: `${withGameSuffix(cat.name, "網頁遊戲")}推薦｜免下載線上玩`,
+      intro: `${cat.tagline ? `${cat.tagline}。` : ""}這裡收錄可以直接在瀏覽器玩的${withGameSuffix(cat.name, "網頁遊戲")}，不用下載、點了就玩。`,
+    }
+  );
+}
+
+/** 「休閒小遊戲」不要變成「休閒小遊戲遊戲」 */
+export function withGameSuffix(name: string, suffix = "遊戲"): string {
+  return name.endsWith("遊戲") ? name : `${name}${suffix}`;
+}
+
+/** 依說明文字判斷是否需要註冊帳號 */
+export function needsAccount(game: Pick<Game, "description">): boolean {
+  return /需(要)?\s*(註冊|登入|Google\s*登入)/.test(game.description);
+}
+
+export function gameSeoTitle(game: Pick<Game, "title">): string {
+  return `${game.title} 線上玩｜免下載網頁遊戲`;
+}
+
+export function gameSeoDescription(game: Pick<Game, "title" | "summary" | "categories">): string {
+  const genre = game.categories[0]?.name;
+  const summary = game.summary.replace(/[。！!]?$/, "。");
+  return `${summary}《${game.title}》是免下載的${genre ? withGameSuffix(genre, "網頁遊戲") : "網頁遊戲"}，打開瀏覽器就能玩。在 ${SITE_NAME} 看介紹、截圖與玩家留言，點「開始玩」直接進入遊戲。`;
+}
+
+export function absoluteUrl(path: string): string {
+  if (/^https?:\/\//.test(path)) return path;
+  return `${SITE_URL}${path.startsWith("/") ? "" : "/"}${path}`;
+}
+
+/** 把結構化資料安全地塞進 <script type="application/ld+json"> */
+export function jsonLdHtml(data: unknown): { __html: string } {
+  return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
+}
+
+export function breadcrumbLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: it.name,
+      item: absoluteUrl(it.path),
+    })),
+  };
+}
