@@ -2,35 +2,41 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getAllGames, getCategories, rankGames } from "@/lib/data";
 import { GameCard } from "@/components/game-card";
-import { HeroCarousel } from "@/components/hero-carousel";
-import { ChatTicker } from "@/components/chat-ticker";
-import { ScrollItem, ScrollRow } from "@/components/scroll-row";
-import type { Game } from "@/lib/types";
+import { Spotlight } from "@/components/spotlight";
+import { HotList } from "@/components/hot-list";
+import { ChatWall } from "@/components/chat-wall";
+import type { Category, Game } from "@/lib/types";
+import { toneForCategory } from "@/lib/tones";
+import { cn } from "@/lib/utils";
 
-
-function Section({ title, tagline, href, games }: { title: string; tagline?: string | null; href: string; games: Game[] }) {
+/** 分類區塊：彩色標題＋卡片網格（不用橫向捲動） */
+function CategorySection({ category, games }: { category: Category; games: Game[] }) {
   if (games.length === 0) return null;
+  const tone = toneForCategory(category);
+  const id = `cat-${category.slug}`;
   return (
-    <section className="flex flex-col gap-3" aria-labelledby={`sec-${href.replace(/[^a-z0-9]/gi, "")}`}>
+    <section className="flex flex-col gap-3" aria-labelledby={id}>
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 id={`sec-${href.replace(/[^a-z0-9]/gi, "")}`} className="text-xl font-bold tracking-tight">
-            {title}
+          <h2 id={id} className="flex items-center gap-2 text-xl font-bold tracking-tight">
+            <span className={cn("h-5 w-1.5 rounded-full", tone.solid)} aria-hidden="true" />
+            {category.name}
           </h2>
-          {tagline && <p className="text-sm text-muted-foreground">{tagline}</p>}
+          {category.tagline && <p className="text-sm text-muted-foreground">{category.tagline}</p>}
         </div>
-        <Link href={href} className="inline-flex h-11 shrink-0 items-center gap-0.5 text-sm font-medium text-muted-foreground hover:text-foreground">
+        <Link
+          href={`/category/${category.slug}`}
+          className={cn("inline-flex h-9 shrink-0 items-center gap-0.5 rounded-full px-3 text-sm font-medium", tone.soft)}
+        >
           全部 {games.length} 款
           <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
-      <ScrollRow label={title}>
-        {games.map((g) => (
-          <ScrollItem key={g.id}>
-            <GameCard game={g} />
-          </ScrollItem>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        {games.slice(0, 5).map((g, i) => (
+          <GameCard key={g.id} game={g} className={cn(i === 4 && "hidden xl:block", i === 3 && "sm:hidden lg:block")} />
         ))}
-      </ScrollRow>
+      </div>
     </section>
   );
 }
@@ -38,34 +44,62 @@ function Section({ title, tagline, href, games }: { title: string; tagline?: str
 export default async function HomePage() {
   const [games, categories] = await Promise.all([getAllGames(), getCategories()]);
   const featured = games.filter((g) => g.is_featured);
-  const hot = rankGames(games, "week").slice(0, 10);
+  const hot = rankGames(games, "week").slice(0, 5);
+  const byCategory = categories.map((c) => ({
+    category: c,
+    games: rankGames(
+      games.filter((g) => g.categories.some((gc) => gc.id === c.id)),
+      "all",
+    ),
+  }));
 
   return (
-    <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-6">
-      <h1 className="sr-only">TapPlay 熱門網頁遊戲</h1>
-      <div className="flex flex-col gap-4">
-        <ChatTicker />
-        <HeroCarousel games={featured.length ? featured : games.slice(0, 5)} />
-      </div>
-
-      {games.length === 0 && (
-        <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">遊戲準備上架中，晚點再來看看。</p>
-      )}
-
-      <Section title="本週熱門" tagline="依遊玩次數與喜歡數排序" href="/ranking" games={hot} />
-
-      {categories.map((c) => (
-        <Section
-          key={c.id}
-          title={c.name}
-          tagline={c.tagline}
-          href={`/category/${c.slug}`}
-          games={rankGames(
-            games.filter((g) => g.categories.some((gc) => gc.id === c.id)),
-            "all",
+    <div className="relative isolate">
+      {/* 頂部淡淡的彩色光暈，讓首頁不會一片白 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[560px] bg-[radial-gradient(ellipse_at_15%_0%,rgb(139_92_246/0.16),transparent_55%),radial-gradient(ellipse_at_85%_10%,rgb(14_165_233/0.14),transparent_50%),radial-gradient(ellipse_at_50%_100%,rgb(244_63_94/0.08),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_15%_0%,rgb(139_92_246/0.22),transparent_55%),radial-gradient(ellipse_at_85%_10%,rgb(14_165_233/0.16),transparent_50%)]"
+      />
+      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-6 md:py-8">
+        <header className="flex flex-col gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">今天想玩什麼？</h1>
+            <p className="mt-1 text-muted-foreground">收錄 {games.length} 款網頁遊戲，點開就能玩，不用下載。</p>
+          </div>
+          {categories.length > 0 && (
+            <nav aria-label="遊戲分類" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
+              {byCategory.map(({ category: c, games: list }) => (
+                <Link
+                  key={c.id}
+                  href={`/category/${c.slug}`}
+                  className={cn(
+                    "inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0",
+                    toneForCategory(c).soft,
+                  )}
+                >
+                  {c.name}
+                  <span className="text-xs opacity-70 tabular-nums">{list.length}</span>
+                </Link>
+              ))}
+            </nav>
           )}
-        />
-      ))}
+        </header>
+
+        {games.length === 0 ? (
+          <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">遊戲準備上架中，晚點再來看看。</p>
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Spotlight games={featured.length ? featured : games.slice(0, 5)} className="lg:col-span-2" />
+            <HotList games={hot} />
+          </div>
+        )}
+
+        <ChatWall />
+
+        {byCategory.map(({ category, games: list }) => (
+          <CategorySection key={category.id} category={category} games={list} />
+        ))}
+      </div>
     </div>
   );
 }

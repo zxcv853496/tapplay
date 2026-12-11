@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAllGames, getCategories, rankGames } from "@/lib/data";
+import { toneForCategory } from "@/lib/tones";
 import { GameCard } from "@/components/game-card";
 
 
@@ -35,7 +36,10 @@ async function CategoryContent({ params }: Pick<PageProps<"/category/[slug]">, "
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
-      <h1 className="text-3xl font-bold tracking-tight">{cat.name}</h1>
+      <h1 className="flex items-center gap-3 text-3xl font-bold tracking-tight">
+        <span className={`h-8 w-2 rounded-full ${toneForCategory(cat).solid}`} aria-hidden="true" />
+        {cat.name}
+      </h1>
       {cat.tagline && <p className="mt-1 text-muted-foreground">{cat.tagline}</p>}
       <p className="mt-1 text-sm text-muted-foreground">共 {list.length} 款，依熱門程度排序</p>
       {list.length === 0 ? (

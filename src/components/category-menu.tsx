@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { Category } from "@/lib/types";
+import { toneForCategory } from "@/lib/tones";
 
 export function CategoryMenu({ categories }: { categories: Category[] }) {
   return (
@@ -22,7 +23,10 @@ export function CategoryMenu({ categories }: { categories: Category[] }) {
       <DropdownMenuContent align="start" className="w-48">
         {categories.map((c) => (
           <DropdownMenuItem key={c.id} asChild>
-            <Link href={`/category/${c.slug}`}>{c.name}</Link>
+            <Link href={`/category/${c.slug}`}>
+              <span className={`size-2 rounded-full ${toneForCategory(c).solid}`} aria-hidden="true" />
+              {c.name}
+            </Link>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

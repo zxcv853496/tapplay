@@ -17,26 +17,42 @@
 
 ### Color Palette
 
-| Role | Hex | CSS Variable |
-|------|-----|--------------|
-| Primary | `#059669` | `--color-primary` |
-| On Primary | `#000000` | `--color-on-primary` |
-| Secondary | `#10B981` | `--color-secondary` |
-| On Secondary | `#0F172A` | `--color-on-secondary` |
-| Accent/CTA | `#D97706` | `--color-accent` |
-| On Accent/CTA | `#000000` | `--color-on-accent` |
-| Background | `#ECFDF5` | `--color-background` |
-| Foreground | `#064E3B` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#064E3B` | `--color-card-foreground` |
-| Muted | `#E8F1F3` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#A7F3D0` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#059669` | `--color-ring` |
+> 2026-12-11 改版：使用者覺得首頁「太白、沒什麼顏色」，取消「品牌綠只用在開始玩按鈕」的限制，
+> 改成「中性底色＋遊戲／分類識別色」。實際數值以 `src/app/globals.css` 與 `src/lib/tones.ts` 為準。
 
-**Color Notes:** Category green + verified badge + map accent
+**基底（中性，維持瑞士風的乾淨版面）**
+
+| Role | Light | Dark | CSS Variable |
+|------|-------|------|--------------|
+| Background | `#F8FAFC` | `#020617` | `--background` |
+| Foreground | `#0F172A` | `#F8FAFC` | `--foreground` |
+| Card | `#FFFFFF` | `#0E1223` | `--card` |
+| Muted | `#F1F5F9` | `#1A1E2F` | `--muted` |
+| Muted Foreground | `#475569` | `#94A3B8` | `--muted-foreground` |
+| Border | `#E2E8F0` | `#334155` | `--border` |
+| Destructive | `#DC2626` | `#EF4444` | `--destructive` |
+
+**品牌綠（主要行動）**：亮 `#047857`、深 `#22C55E`（`--brand`）。
+只用在「開始玩／看介紹」這類主要按鈕、焦點框、輪播目前頁的指示條。其他裝飾色都不用綠色，讓綠色永遠代表「按這裡玩」。
+
+**識別色（`src/lib/tones.ts`）**：6 組色調 violet、sky、amber、rose、cyan、indigo。
+遊戲用 `toneFor(slug)` 雜湊固定分配；分類用 `toneForCategory(category)` 依 id 依序分配（前 6 個分類不撞色）。
+同一款遊戲、同一個分類在全站顏色一致。每組提供：
+- `cover`：沒有封面時的佔位圖漸層（白字標題＋淡淡的手把圖示），深色模式用 700 階降低亮度。
+- `soft`：分類小標籤，淺底深字（深色模式用 20% 透明底＋200 階文字），對比 ≥ 4.5:1。
+- `solid`：分類色點、區塊標題前的色條。
+- `wash`：Hero 右側資訊區的淡色漸層。
+
+**遊戲標章（實心底白字）**：熱門推薦 rose-600、重大更新 violet-600、新上架 sky-600。
+**排行名次**：第 1 金 amber-400、第 2 銀 slate-200、第 3 銅 orange-300，其他維持中性。
+**首頁頂部光暈**：紫＋藍（＋極淡玫瑰）放射漸層，透明度 ≤ 0.22，只在首頁頂端 520px。
+**區塊標題圖示**：本週熱門＝琥珀→玫瑰漸層火焰方塊；玩家在聊＝紫→藍漸層對話方塊；分類＝分類色直條。
+
+**規則**
+- ✅ 顏色用來區分「是哪款遊戲／哪個分類」，不要無意義地塗色；大面積底色仍是中性。
+- ✅ 新增顏色一律加到 `tones.ts`，class 字串要完整寫出（Tailwind 才掃得到）。
+- ✅ 有真實封面後，封面圖取代漸層佔位，其他識別色保留。
+- ❌ 不要在按鈕以外的地方用綠色；不要讓文字直接放在鮮豔漸層上而沒有足夠字級（佔位圖標題是裝飾，`aria-hidden`）。
 
 ### Typography
 
@@ -165,7 +181,7 @@
 
 ## Style Guidelines
 
-**Style:** Minimalism & Swiss Style
+**Style:** Minimalism & Swiss Style（中性版面＋遊戲識別色）
 
 **Keywords:** Clean, simple, spacious, functional, white space, high contrast, geometric, sans-serif, grid-based, essential
 
@@ -175,11 +191,14 @@
 
 ### Page Pattern
 
-**Pattern Name:** Marketplace / Directory
+**首頁版面（2026-12-11 改版，原創排版，不沿用參考站的「跑馬燈＋輪播＋一列列橫向捲動」）**
 
-- **Conversion Strategy:** Search is the primary CTA. Reduce friction with useful suggestions. For featured-listing carousels, provide previous/next and play/pause buttons, full keyboard access, and a single-pointer alternative to swiping; stop rotation on focus, hover, offscreen/hidden, or reduced motion and render the selected listing as the static final state.
-- **CTA Placement:** Hero Search Bar + Navbar 'List your item'
-- **Section Order:** Hero (Search focused) > Categories > Featured Listings > Trust/Safety > CTA (Become a host/seller)
+1. **開場**：大標「今天想玩什麼？」＋收錄數量一句話＋彩色分類膠囊（手機橫向滑動、桌機換行）。
+2. **精選＋排行並排**（lg 以上 2:1）：左邊「精選大圖」滿版封面、文字疊在下方深色漸層上，自動輪播（滑過／聚焦／減少動態時停止，有上一個／下一個與點點）；右邊「本週熱門」前 5 名清單（金銀銅名次、縮圖、分類色點、喜歡數）。
+3. **玩家在聊**：最新 4 則留言做成留言牆卡片（頭像、暱稱、時間、內容、「在某遊戲留言」連結到 `#comments`）。
+4. **分類區塊**：分類色直條標題＋分類色「全部 N 款」膠囊＋卡片網格（2/3/4/5 欄，每區最多 5 款，不用橫向捲動）。
+
+其他頁（排行、分類、遊戲介紹）沿用同一套卡片與識別色。
 
 ---
 

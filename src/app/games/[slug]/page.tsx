@@ -8,6 +8,7 @@ import { LikeButton, PlayButton, ShareButton } from "@/components/game-actions";
 import { CommentsPanel } from "@/components/comments-panel";
 import { GameCard } from "@/components/game-card";
 import { BADGE_LABEL } from "@/lib/types";
+import { BADGE_CLASS } from "@/lib/tones";
 import { formatCount } from "@/lib/format";
 
 
@@ -84,7 +85,7 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
           <div className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-2">
               {game.badge && (
-                <span className="rounded-md bg-brand-soft px-2 py-0.5 text-xs font-medium text-brand">{BADGE_LABEL[game.badge]}</span>
+                <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${BADGE_CLASS[game.badge]}`}>{BADGE_LABEL[game.badge]}</span>
               )}
               {game.categories.map((c) => (
                 <Link key={c.id} href={`/category/${c.slug}`} className="rounded-md border px-2 py-0.5 text-xs hover:bg-accent">

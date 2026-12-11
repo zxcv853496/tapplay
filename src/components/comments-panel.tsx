@@ -200,7 +200,7 @@ export function CommentsPanel({ gameId }: { gameId: string }) {
   };
 
   return (
-    <section aria-labelledby="comments-title" className="flex flex-col rounded-2xl border bg-card">
+    <section id="comments" aria-labelledby="comments-title" className="flex flex-col rounded-2xl border bg-card">
       <div className="flex items-center justify-between border-b px-4 py-3">
         <h2 id="comments-title" className="font-semibold">
           玩家留言 <span className="text-muted-foreground tabular-nums">{comments.filter((c) => !c.is_hidden).length}</span>
