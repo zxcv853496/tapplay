@@ -2,6 +2,7 @@ import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
 import { getPublicSupabase } from "@/lib/supabase/server";
+import { applyAutoBadges } from "@/lib/auto-badges";
 import { EMPTY_STATS, type Category, type Game, type GameDetail, type GameStats } from "@/lib/types";
 
 const GAME_COLUMNS =
@@ -60,14 +61,14 @@ export async function getAllGames(): Promise<Game[]> {
     getStats(),
   ]);
   if (error) throw error;
-  return ((data ?? []) as unknown as RawGame[]).map((g) => toGame(g, stats));
+  return applyAutoBadges(((data ?? []) as unknown as RawGame[]).map((g) => toGame(g, stats)));
 }
 
 export async function getGame(slug: string): Promise<GameDetail | null> {
   "use cache";
   cacheLife("minutes");
   cacheTag("games", `game:${slug}`);
-  const [{ data, error }, stats] = await Promise.all([
+  const [{ data, error }, stats, all] = await Promise.all([
     getPublicSupabase()
       .from("games")
       .select(`${GAME_COLUMNS}, game_media(id, kind, url, sort_order)`)
@@ -75,13 +76,17 @@ export async function getGame(slug: string): Promise<GameDetail | null> {
       .eq("is_published", true)
       .maybeSingle(),
     getStats(),
+    getAllGames(),
   ]);
   if (error) throw error;
   if (!data) return null;
   const raw = data as unknown as RawGame & { game_media: GameDetail["media"] };
   const { game_media, ...gameRaw } = raw;
+  const game = toGame(gameRaw, stats);
+  // 標籤要跟全站一起算（熱門是相對排名）
+  game.badge = all.find((g) => g.id === game.id)?.badge ?? null;
   return {
-    ...toGame(gameRaw, stats),
+    ...game,
     media: [...game_media].sort((a, b) => a.sort_order - b.sort_order),
   };
 }

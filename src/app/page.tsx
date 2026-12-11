@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { getAllGames, getCategories, rankGames } from "@/lib/data";
+import { pickFeatured } from "@/lib/auto-badges";
 import { GameCard } from "@/components/game-card";
 import { Spotlight } from "@/components/spotlight";
 import { HotList } from "@/components/hot-list";
@@ -43,8 +44,9 @@ function CategorySection({ category, games }: { category: Category; games: Game[
 
 export default async function HomePage() {
   const [games, categories] = await Promise.all([getAllGames(), getCategories()]);
-  const featured = games.filter((g) => g.is_featured);
   const hot = rankGames(games, "week").slice(0, 5);
+  // 本週有人玩才排除熱門榜，避免開站初期把精選吃光
+  const featured = pickFeatured(games, hot.filter((g) => g.stats.score_week > 0));
   const byCategory = categories.map((c) => ({
     category: c,
     games: rankGames(
@@ -89,7 +91,7 @@ export default async function HomePage() {
           <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">遊戲準備上架中，晚點再來看看。</p>
         ) : (
           <div className="grid gap-4 lg:grid-cols-3">
-            <Spotlight games={featured.length ? featured : games.slice(0, 5)} className="lg:col-span-2" />
+            <Spotlight games={featured} className="lg:col-span-2" />
             <HotList games={hot} />
           </div>
         )}

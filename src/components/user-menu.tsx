@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { LogIn, LogOut, Pencil } from "lucide-react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { LayoutDashboard, LogIn, LogOut, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth-provider";
 import { UserAvatar } from "@/components/user-avatar";
@@ -15,10 +16,28 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NicknameDialog } from "@/components/nickname-dialog";
+import { getBrowserSupabase } from "@/lib/supabase/client";
 
 export function UserMenu() {
   const { user, profile, isGuest, signInWithGoogle, signOut } = useAuth();
   const [editing, setEditing] = useState(false);
+  const [adminUid, setAdminUid] = useState<string | null>(null);
+
+  // 只對 Google 登入的會員問一次「我是不是管理者」，不會拿到白名單本身
+  const uid = !isGuest ? user?.id : undefined;
+  useEffect(() => {
+    if (!uid) return;
+    let cancelled = false;
+    getBrowserSupabase()
+      .rpc("am_i_admin")
+      .then(({ data }) => {
+        if (!cancelled) setAdminUid(data === true ? uid : null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [uid]);
+  const isAdmin = !!uid && adminUid === uid;
 
   const google = async () => {
     try {
@@ -52,6 +71,14 @@ export function UserMenu() {
             <Pencil aria-hidden="true" />
             {profile ? "修改暱稱" : "設定暱稱"}
           </DropdownMenuItem>
+          {isAdmin && (
+            <DropdownMenuItem asChild>
+              <Link href="/admin" prefetch={false}>
+                <LayoutDashboard aria-hidden="true" />
+                管理後台
+              </Link>
+            </DropdownMenuItem>
+          )}
           {isGuest ? (
             <DropdownMenuItem onSelect={google}>
               <LogIn aria-hidden="true" />
