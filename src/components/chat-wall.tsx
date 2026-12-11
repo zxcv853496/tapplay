@@ -19,7 +19,8 @@ interface WallItem {
 
 /** 首頁「玩家在聊」：最新幾則留言排成留言牆 */
 export function ChatWall() {
-  const [items, setItems] = useState<WallItem[]>([]);
+  // null = 還在載入（先不顯示，避免閃一下空狀態）
+  const [items, setItems] = useState<WallItem[] | null>(null);
 
   useEffect(() => {
     getBrowserSupabase()
@@ -31,7 +32,7 @@ export function ChatWall() {
       .then(({ data }) => setItems((data as unknown as WallItem[]) ?? []));
   }, []);
 
-  if (items.length === 0) return null;
+  if (items === null) return null;
 
   return (
     <section aria-labelledby="chat-title" className="flex flex-col gap-3">
@@ -41,6 +42,19 @@ export function ChatWall() {
         </span>
         玩家在聊
       </h2>
+      {items.length === 0 ? (
+        <div className="flex flex-col items-start gap-3 rounded-2xl border border-dashed bg-card p-5 sm:flex-row sm:items-center">
+          <p className="flex-1 text-sm text-muted-foreground">
+            還沒有人留言。玩過哪款覺得不錯？去遊戲頁搶頭香，你的留言會出現在這裡。
+          </p>
+          <Link
+            href="/ranking"
+            className="inline-flex h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium hover:bg-accent"
+          >
+            看看熱門遊戲
+          </Link>
+        </div>
+      ) : (
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item) => (
           <li key={item.id} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
@@ -62,6 +76,7 @@ export function ChatWall() {
           </li>
         ))}
       </ul>
+      )}
     </section>
   );
 }
