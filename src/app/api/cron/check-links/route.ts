@@ -1,47 +1,34 @@
 import { createClient } from "@supabase/supabase-js";
+import { revalidateTag } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
+import { runGameChecks } from "@/lib/run-game-checks";
 
 export const maxDuration = 60;
 
-async function isReachable(url: string): Promise<boolean> {
-  for (const method of ["HEAD", "GET"] as const) {
-    try {
-      const res = await fetch(url, {
-        method,
-        redirect: "follow",
-        signal: AbortSignal.timeout(10_000),
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; TapPlayLinkCheck/1.0)" },
-      });
-      if (res.status < 400) return true;
-      // 有些站擋 HEAD 或爬蟲，回 403/405 也代表伺服器還活著
-      if (res.status === 403 || res.status === 405) return true;
-    } catch {
-      // 換 GET 再試一次
-    }
-  }
-  return false;
-}
-
-/** 每天由 Vercel Cron 呼叫：檢查遊戲網址，只標記狀態，不自動下架 */
+/**
+ * 每天由 Vercel Cron 呼叫：檢查遊戲是否還在營運。
+ * 高信心判定已關閉 → 自動下架；疑似關閉 → 留在 /admin 給人確認。判斷規則見 src/lib/link-check.ts。
+ */
 export async function GET(request: NextRequest) {
-  if (request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!process.env.CRON_SECRET || request.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
   const secret = process.env.SUPABASE_SECRET_KEY;
   if (!secret) return NextResponse.json({ error: "SUPABASE_SECRET_KEY 未設定" }, { status: 500 });
 
   const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, secret, { auth: { persistSession: false } });
-  const { data: games, error } = await supabase.from("games").select("id, url");
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-  const now = new Date().toISOString();
-  const results = await Promise.all(
-    (games ?? []).map(async (g) => ({ id: g.id as string, ok: await isReachable(g.url as string) })),
-  );
-  await Promise.all(
-    results.map((r) =>
-      supabase.from("games").update({ link_status: r.ok ? "ok" : "broken", link_checked_at: now }).eq("id", r.id),
-    ),
-  );
-  return NextResponse.json({ checked: results.length, broken: results.filter((r) => !r.ok).length });
+  try {
+    const results = await runGameChecks(supabase);
+    const changed = results.filter((r) => r.before !== r.after);
+    if (changed.length > 0) revalidateTag("games", "max");
+    return NextResponse.json({
+      checked: results.length,
+      broken: results.filter((r) => !r.reachable).length,
+      suspect: results.filter((r) => r.after === "suspect").map((r) => r.slug),
+      closed: results.filter((r) => r.after === "closed").map((r) => r.slug),
+      changed: changed.map((r) => `${r.slug}: ${r.before} → ${r.after}`),
+    });
+  } catch (e) {
+    return NextResponse.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
+  }
 }

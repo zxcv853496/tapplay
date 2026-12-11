@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AlertTriangle } from "lucide-react";
 import { getSessionSupabase } from "@/lib/supabase/server";
 import { AdminReports, type ReportRow } from "@/components/admin-reports";
+import { AdminGameStatus, type GameStatus } from "@/components/admin-game-status";
 import { formatCount } from "@/lib/format";
 
 export const metadata: Metadata = { title: "管理", robots: { index: false, follow: false } };
@@ -17,6 +17,7 @@ interface Overview {
   comments_today: number;
   pending_reports: number;
   broken_links: number;
+  suspect_games: number;
   daily: { day: string; visitors: number }[];
 }
 
@@ -26,9 +27,14 @@ interface GameRow {
   title: string;
   link_status: string;
   link_checked_at: string | null;
+  status: GameStatus;
+  status_reason: string | null;
+  check_detail: { reasons?: string[] } | null;
 }
 
 type Stat = { game_id: string; likes: number; plays: number; comments: number; plays_week: number; score: number; score_week: number };
+
+const rank = (g: GameRow) => (g.status === "suspect" ? 0 : g.link_status === "broken" && g.status === "active" ? 1 : g.status === "closed" ? 3 : 2);
 
 async function AdminContent() {
   const supabase = await getSessionSupabase();
@@ -37,14 +43,18 @@ async function AdminContent() {
 
   const [{ data: reports }, { data: games }, { data: stats }] = await Promise.all([
     supabase.rpc("admin_reports"),
-    supabase.from("games").select("id, slug, title, link_status, link_checked_at").order("title"),
+    supabase.from("games").select("id, slug, title, link_status, link_checked_at, status, status_reason, check_detail").order("title"),
     supabase.rpc("game_stats"),
   ]);
   const o = overview as Overview;
   const statMap = new Map(((stats ?? []) as Stat[]).map((s) => [s.game_id, s]));
   const rows = ((games ?? []) as GameRow[])
     .map((g) => ({ ...g, s: statMap.get(g.id) }))
-    .sort((a, b) => Number(b.s?.score_week ?? 0) - Number(a.s?.score_week ?? 0));
+    // 需要處理的（疑似關閉、連不上）排最前面，已關閉的排最後
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) || Number(b.s?.score_week ?? 0) - Number(a.s?.score_week ?? 0),
+    );
   const maxDaily = Math.max(1, ...o.daily.map((d) => Number(d.visitors)));
 
   const cards = [
@@ -55,6 +65,7 @@ async function AdminContent() {
     { label: "今日留言", value: o.comments_today },
     { label: "待處理檢舉", value: o.pending_reports, warn: o.pending_reports > 0 },
     { label: "網址失效", value: o.broken_links, warn: o.broken_links > 0 },
+    { label: "疑似關閉", value: o.suspect_games ?? 0, warn: (o.suspect_games ?? 0) > 0 },
   ];
 
   return (
@@ -68,7 +79,7 @@ async function AdminContent() {
         <h2 id="overview-title" className="sr-only">
           數據總覽
         </h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
           {cards.map((c) => (
             <div key={c.label} className={`rounded-xl border bg-card p-4 ${c.warn ? "border-destructive/50" : ""}`}>
               <div className="text-xs text-muted-foreground">{c.label}</div>
@@ -106,8 +117,11 @@ async function AdminContent() {
 
       <section aria-labelledby="games-title">
         <h2 id="games-title" className="mb-3 text-xl font-semibold">
-          遊戲熱門度
+          遊戲熱門度與營運狀態
         </h2>
+        <p className="mb-3 text-sm text-muted-foreground">
+          每天凌晨 3 點自動檢查。🟢 營運中、🟡 疑似關閉（請確認）、🔴 已關閉或連不上。很確定關閉的會自動下架，疑似的請按按鈕確認。
+        </p>
         <div className="overflow-x-auto rounded-2xl border bg-card">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="border-b text-left text-muted-foreground">
@@ -118,12 +132,12 @@ async function AdminContent() {
                 <th className="p-3 text-right font-medium">喜歡</th>
                 <th className="p-3 text-right font-medium">留言</th>
                 <th className="p-3 text-right font-medium">本週分數</th>
-                <th className="p-3 font-medium">網址</th>
+                <th className="p-3 font-medium">營運狀態</th>
               </tr>
             </thead>
             <tbody className="divide-y">
               {rows.map((g) => (
-                <tr key={g.id}>
+                <tr key={g.id} className={g.status === "closed" ? "opacity-60" : undefined}>
                   <td className="p-3">
                     <Link href={`/games/${g.slug}`} className="font-medium hover:underline">
                       {g.title}
@@ -134,17 +148,14 @@ async function AdminContent() {
                   <td className="p-3 text-right tabular-nums">{Number(g.s?.likes ?? 0)}</td>
                   <td className="p-3 text-right tabular-nums">{Number(g.s?.comments ?? 0)}</td>
                   <td className="p-3 text-right font-semibold tabular-nums">{Number(g.s?.score_week ?? 0)}</td>
-                  <td className="p-3">
-                    {g.link_status === "broken" ? (
-                      <span className="inline-flex items-center gap-1 text-destructive">
-                        <AlertTriangle className="size-3.5" aria-hidden="true" />
-                        連不上
-                      </span>
-                    ) : g.link_status === "ok" ? (
-                      <span className="text-muted-foreground">正常</span>
-                    ) : (
-                      <span className="text-muted-foreground">未檢查</span>
-                    )}
+                  <td className="p-3 align-top">
+                    <AdminGameStatus
+                      gameId={g.id}
+                      status={g.status}
+                      linkStatus={g.link_status}
+                      checkedAt={g.link_checked_at}
+                      reason={g.status_reason ?? g.check_detail?.reasons?.join("；") ?? null}
+                    />
                   </td>
                 </tr>
               ))}

@@ -13,10 +13,26 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { formatCount } from "@/lib/format";
+import { formatCount, timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
-export function PlayButton({ gameId, url, broken }: { gameId: string; url: string; broken: boolean }) {
+/** 紅綠燈：綠＝最近一次檢查遊戲正常，紅＝目前連不上 */
+export function StatusLight({ health, checkedAt }: { health: "up" | "down" | "unknown"; checkedAt: string | null }) {
+  if (health === "unknown") return null;
+  const up = health === "up";
+  return (
+    <p className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+      <span className="relative flex size-2.5" aria-hidden="true">
+        {up && <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-60 motion-reduce:hidden" />}
+        <span className={cn("relative inline-flex size-2.5 rounded-full", up ? "bg-emerald-500" : "bg-red-500")} />
+      </span>
+      <span className={up ? "" : "text-destructive"}>{up ? "營運中" : "遊戲網址目前連不上"}</span>
+      {checkedAt && <span className="text-xs" suppressHydrationWarning>· {timeAgo(checkedAt)}檢查</span>}
+    </p>
+  );
+}
+
+export function PlayButton({ gameId, url }: { gameId: string; url: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       <Button
@@ -37,7 +53,6 @@ export function PlayButton({ gameId, url, broken }: { gameId: string; url: strin
           <span className="sr-only">（另開新分頁到遊戲官網）</span>
         </a>
       </Button>
-      {broken && <p className="text-sm text-destructive">這款遊戲的網址可能暫時無法連線。</p>}
     </div>
   );
 }

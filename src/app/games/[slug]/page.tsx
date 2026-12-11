@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { getAllGames, getGame, relatedGames } from "@/lib/data";
 import { MediaGallery } from "@/components/media-gallery";
-import { LikeButton, PlayButton, ShareButton } from "@/components/game-actions";
+import { LikeButton, PlayButton, ShareButton, StatusLight } from "@/components/game-actions";
 import { CommentsPanel } from "@/components/comments-panel";
 import { GameCard } from "@/components/game-card";
 import { BADGE_LABEL } from "@/lib/types";
@@ -96,10 +96,14 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
             <h1 className="text-3xl font-bold tracking-tight text-balance">{game.title}</h1>
             <p className="text-lg text-muted-foreground">{game.summary}</p>
             <div className="flex flex-wrap items-start gap-2">
-              <PlayButton gameId={game.id} url={game.url} broken={game.link_status === "broken"} />
+              <PlayButton gameId={game.id} url={game.url} />
               <LikeButton gameId={game.id} initialCount={game.stats.likes} />
               <ShareButton title={game.title} path={`/games/${game.slug}`} />
             </div>
+            <StatusLight
+              health={game.link_status === "broken" ? "down" : game.link_status === "ok" && game.status === "active" ? "up" : "unknown"}
+              checkedAt={game.link_checked_at}
+            />
             <p className="text-sm text-muted-foreground">
               已被開啟 <span className="tabular-nums">{formatCount(game.stats.plays)}</span> 次 · 本週{" "}
               <span className="tabular-nums">{formatCount(game.stats.plays_week)}</span> 次

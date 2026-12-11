@@ -6,7 +6,7 @@ import { applyAutoBadges } from "@/lib/auto-badges";
 import { EMPTY_STATS, type Category, type Game, type GameDetail, type GameStats } from "@/lib/types";
 
 const GAME_COLUMNS =
-  "id, slug, title, summary, description, url, author, cover_url, preview_video_url, badge, is_featured, link_status, created_at, game_categories(categories(id, slug, name))";
+  "id, slug, title, summary, description, url, author, cover_url, preview_video_url, badge, is_featured, link_status, link_checked_at, status, created_at, game_categories(categories(id, slug, name))";
 
 type RawGame = Omit<Game, "categories" | "stats"> & {
   game_categories: { categories: Game["categories"][number] | null }[];
