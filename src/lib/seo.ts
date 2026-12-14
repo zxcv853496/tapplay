@@ -28,6 +28,11 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "seal-miriel": ["Seal Miriel", "希望 Online", "Seal Online 網頁版", "希望 Online 重製"],
   linwebgame: ["娜緹夏", "天堂網頁版", "網頁版天堂", "Lineage 網頁版"],
   "sa-survivors": ["SA Survivors", "石器時代倖存者", "石器時代網頁版"],
+  "taipei-rush": ["Taipei Rush", "臺北狂飆", "台北狂飆", "台北開放世界遊戲", "台灣開放世界網頁遊戲"],
+  zhennai: ["珍奶遊戲", "手搖飲遊戲", "珍珠奶茶模擬器", "做珍奶遊戲"],
+  "one-in-8-billion": ["1in8b", "八十億分之一", "80億分之1", "投胎模擬器", "人生模擬器"],
+  autowanderer: ["Auto Wanderer", "自走勇者放置", "像素放置刷寶", "放置 RPG 網頁版"],
+  changfeng: ["長風鏢局網頁版", "武俠戰棋", "水墨武俠戰棋", "鏢局經營遊戲"],
 };
 
 export function gameAliases(game: Pick<Game, "slug">): string[] {
