@@ -33,6 +33,9 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "one-in-8-billion": ["1in8b", "八十億分之一", "80億分之1", "投胎模擬器", "人生模擬器"],
   autowanderer: ["Auto Wanderer", "自走勇者放置", "像素放置刷寶", "放置 RPG 網頁版"],
   changfeng: ["長風鏢局網頁版", "武俠戰棋", "水墨武俠戰棋", "鏢局經營遊戲"],
+  "giran-web": ["網頁奇岩城", "奇岩城網頁版", "WebL1", "網頁版天堂", "天堂離線掛機"],
+  "mmo-idle-lineage": ["MMO放置天堂", "放置天堂 MMO", "天堂放置網頁版", "掛機天堂", "放置型 MMORPG"],
+  "afei-idle": ["阿肥放置", "阿肥放置版", "放置天地", "放置天堂阿肥版", "文字版天堂放置"],
 };
 
 export function gameAliases(game: Pick<Game, "slug">): string[] {
