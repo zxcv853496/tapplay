@@ -2,6 +2,7 @@ import "server-only";
 
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -16,6 +17,8 @@ export function getPublicSupabase() {
 
 /** 需要使用者身分時用（/admin、OAuth callback）。 */
 export async function getSessionSupabase() {
+  // Supabase 讀 session 時會用 Date.now()；預先載入（prefetch）階段 cookies() 不會擋下，要用 io() 延到真正請求時才執行
+  await io();
   const cookieStore = await cookies();
   return createServerClient(URL, KEY, {
     cookies: {
