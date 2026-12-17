@@ -36,6 +36,8 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "giran-web": ["網頁奇岩城", "奇岩城網頁版", "WebL1", "網頁版天堂", "天堂離線掛機"],
   "mmo-idle-lineage": ["MMO放置天堂", "放置天堂 MMO", "天堂放置網頁版", "掛機天堂", "放置型 MMORPG"],
   "afei-idle": ["阿肥放置", "阿肥放置版", "放置天地", "放置天堂阿肥版", "文字版天堂放置"],
+  "relax-lineage-classic": ["放鬆天堂", "放鬆天堂經典版", "天堂放置網頁版", "八大職業天堂", "天堂放置 RPG"],
+  "huanshou-realm": ["幻獸界域 Online", "EW Online", "幻獸合體 RPG", "寵物養成網頁遊戲", "幻獸 MMORPG"],
 };
 
 export function gameAliases(game: Pick<Game, "slug">): string[] {
