@@ -38,6 +38,8 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "afei-idle": ["阿肥放置", "阿肥放置版", "放置天地", "放置天堂阿肥版", "文字版天堂放置"],
   "relax-lineage-classic": ["放鬆天堂", "放鬆天堂經典版", "天堂放置網頁版", "八大職業天堂", "天堂放置 RPG"],
   "huanshou-realm": ["幻獸界域 Online", "EW Online", "幻獸合體 RPG", "寵物養成網頁遊戲", "幻獸 MMORPG"],
+  starglade: ["Starglade", "Starglade Astra", "星林", "5v5 網頁對戰", "瀏覽器 5v5 對戰遊戲"],
+  "strada-passo-sera": ["STRADA", "Passo Sera", "STRADA Passo Sera", "山路駕駛遊戲", "網頁賽車遊戲", "義大利山路賽車"],
 };
 
 export function gameAliases(game: Pick<Game, "slug">): string[] {
