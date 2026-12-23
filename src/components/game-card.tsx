@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Heart, Gamepad2 } from "lucide-react";
 import { BADGE_LABEL, type Game } from "@/lib/types";
 import { formatCount } from "@/lib/format";
@@ -59,12 +59,16 @@ export function GameCard({ game, rank, className }: { game: Game; rank?: number;
     if (!game.preview_video_url) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setShowVideo(true);
-    requestAnimationFrame(() => videoRef.current?.play().catch(() => {}));
   };
-  const stop = () => {
-    videoRef.current?.pause();
-    setShowVideo(false);
-  };
+  const stop = () => setShowVideo(false);
+
+  // 等 <video> 真的掛上畫面才播；在 start() 裡直接 play() 時元件可能還不存在
+  useEffect(() => {
+    if (!showVideo) return;
+    const video = videoRef.current;
+    video?.play().catch(() => {});
+    return () => video?.pause();
+  }, [showVideo]);
 
   return (
     <Link
