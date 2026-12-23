@@ -742,7 +742,7 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
     highlights: [
       "牛排、雞腿排、豬排、鮭魚排都能煎",
       "蛋、麵、醬汁自己搭配",
-      "有結局圖鑑可以收集",
+      "圖鑑共有 41 種結局可以收集",
       "手機也能玩",
     ],
     audience: "喜歡夜市鐵板牛排、想玩幾分鐘料理小遊戲的玩家。",
@@ -751,19 +751,19 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       { q: "夜市牛排手機可以玩嗎？", a: "可以，手機和電腦的瀏覽器都能玩，不用下載。" },
       { q: "夜市牛排可以煎哪些肉？", a: "有牛排、雞腿排、豬排和鮭魚排。" },
     ],
-    facts: { mobile: true },
+    facts: { account: "none", mobile: true },
   },
   "wok-fried-rice": {
     intro:
       "《鍋氣炒飯》是雪莉小遊戲推出的 3D 料理網頁遊戲，控制大火、抓準翻炒節奏，炒出粒粒分明的炒飯，並收集不同的結局。",
-    highlights: ["大火快炒的 3D 料理體驗", "翻炒節奏會影響成品", "有多種結局和圖鑑可以收集", "手機、電腦都能玩"],
+    highlights: ["大火快炒的 3D 料理體驗", "翻炒節奏會影響成品", "圖鑑共有 49 種結局可以收集", "手機、電腦都能玩"],
     audience: "喜歡料理小遊戲、想挑戰炒出完美炒飯的玩家。",
     tips: ["留意火力，大火有鍋氣，也比較容易出包。", "保持翻炒的節奏，讓飯粒散開。", "試試不同的做法，才能收集到更多結局。"],
     faqs: [
       { q: "鍋氣炒飯手機可以玩嗎？", a: "可以，手機和電腦的瀏覽器都能玩，不用下載。" },
       { q: "鍋氣炒飯和夜市牛排是同一個作者嗎？", a: "是，兩款都是雪莉小遊戲的作品。" },
     ],
-    facts: { mobile: true },
+    facts: { account: "none", mobile: true },
   },
   "douhua-stall": {
     intro:
@@ -775,7 +775,7 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       { q: "老樣子豆花攤要錢嗎？", a: "網頁版可以免費試玩，不用下載。" },
       { q: "老樣子豆花攤是誰做的？", a: "是 AYE & LELUNE 的「小廢廢後院」系列小遊戲之一。" },
     ],
-    facts: { mobile: true },
+    facts: { account: "none", mobile: true },
   },
   "busy-nurse": {
     intro:
@@ -792,14 +792,15 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
   letsmj: {
     intro:
       "《逗陣打麻將》是免費的台灣 16 張麻將網頁遊戲，一個人可以一鍵開打、由電腦補位，也可以開私人房，把連結傳給朋友一起連線打。",
-    highlights: ["台灣 16 張麻將規則", "一鍵開打，缺人由電腦補位", "開私人房，傳連結就能揪朋友", "附台數計算器和規則教學"],
+    highlights: ["台灣 16 張麻將規則", "一鍵開打，缺人由電腦補位", "開私人房，傳連結就能揪朋友", "附台數計算器、規則教學和規則練習"],
     audience: "三缺一找不到人、想和遠方朋友打麻將，或是想學台灣麻將的玩家。",
     tips: ["新手可以先看規則教學，再和電腦打幾局。", "不確定台數時，可以用台數計算器確認。", "想和朋友打，就開私人房再把連結傳給他們。"],
     faqs: [
       { q: "逗陣打麻將可以跟朋友一起玩嗎？", a: "可以，開私人房後把連結傳給朋友就能連線，人數不夠時由電腦補位。" },
       { q: "逗陣打麻將要下載嗎？", a: "不用，手機和電腦瀏覽器都能直接玩，另外也有 iOS 和 Android App。" },
+      { q: "逗陣打麻將會用到真錢嗎？", a: "遊戲標示輔 15 級，內有「逗幣」儲值，官網寫明逗幣不能換現金。可以先玩免費的規則練習。" },
     ],
-    facts: { mobile: true, multiplayer: true },
+    facts: { account: "optional", mobile: true, multiplayer: true },
   },
   "red-bean-lab": {
     intro:
@@ -809,9 +810,9 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
     tips: ["先照正常做法做一次，了解每個步驟。", "接著一次只改一個步驟，比較容易發現新結局。", "故意做怪一點，常常會有意外的結果。"],
     faqs: [
       { q: "紅豆餅研究所有幾種結局？", a: "共有 120 種結局可以收集。" },
-      { q: "紅豆餅研究所要下載嗎？", a: "不用，打開瀏覽器就能玩。" },
+      { q: "紅豆餅研究所要下載嗎？", a: "不用，手機和電腦打開瀏覽器就能玩，也不用註冊。" },
     ],
-    facts: {},
+    facts: { account: "none", mobile: true },
   },
   "born-in-taiwan": {
     intro:
