@@ -40,6 +40,16 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "huanshou-realm": ["幻獸界域 Online", "EW Online", "幻獸合體 RPG", "寵物養成網頁遊戲", "幻獸 MMORPG"],
   starglade: ["Starglade", "Starglade Astra", "星林", "5v5 網頁對戰", "瀏覽器 5v5 對戰遊戲"],
   "strada-passo-sera": ["STRADA", "Passo Sera", "STRADA Passo Sera", "山路駕駛遊戲", "網頁賽車遊戲", "義大利山路賽車"],
+  "55man": ["55嵐", "55男", "手搖飲生存模擬器", "手搖飲料店遊戲", "55 MAN Bubble Tea Simulator"],
+  "taiwan-368": ["台灣368領土戰", "368 領土戰", "鄉鎮市區爭奪戰", "台灣領土戰", "台灣地圖搶地盤遊戲"],
+  "night-market-steak": ["夜市牛排遊戲", "鐵板牛排遊戲", "煎牛排遊戲", "雪莉小遊戲"],
+  "wok-fried-rice": ["鍋氣炒飯遊戲", "炒飯遊戲", "炒飯模擬器", "雪莉小遊戲"],
+  "douhua-stall": ["豆花攤遊戲", "豆花遊戲", "老樣子豆花", "小廢廢後院"],
+  "busy-nurse": ["護理師模擬器", "護理師遊戲", "護理師輪班模擬", "Don't Eat Pineapple at Work"],
+  letsmj: ["台灣麻將", "16 張麻將", "線上麻將", "網頁麻將", "麻將免下載"],
+  "red-bean-lab": ["紅豆餅遊戲", "車輪餅遊戲", "做紅豆餅", "紅豆餅 120 種結局"],
+  "born-in-taiwan": ["Born in Taiwan", "台灣人生模擬器", "台灣投胎模擬器", "人生模擬器"],
+  "taiwan-night-market": ["台灣夜市遊樂園", "夜市小遊戲", "撈金魚遊戲", "套圈圈遊戲", "台灣夜市遊戲"],
 };
 
 export function gameAliases(game: Pick<Game, "slug">): string[] {
