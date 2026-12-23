@@ -7,6 +7,7 @@ import { GameCard } from "@/components/game-card";
 import { Spotlight } from "@/components/spotlight";
 import { HotList } from "@/components/hot-list";
 import { ChatWall } from "@/components/chat-wall";
+import { RecentPlays } from "@/components/recent-plays";
 import type { Category, Game } from "@/lib/types";
 import { toneForCategory } from "@/lib/tones";
 import { cn } from "@/lib/utils";
@@ -95,6 +96,8 @@ export default async function HomePage() {
             </nav>
           )}
         </header>
+
+        <RecentPlays games={games.map(({ id, slug, title, url, cover_url }) => ({ id, slug, title, url, cover_url }))} />
 
         {games.length === 0 ? (
           <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">遊戲準備上架中，晚點再來看看。</p>

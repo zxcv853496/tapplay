@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Heart, Link2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import { getVisitorId } from "@/lib/visitor";
+import { recordPlay } from "@/lib/recent-plays";
 import { useAuth } from "@/components/auth-provider";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,9 +44,7 @@ export function PlayButton({ gameId, url }: { gameId: string; url: string }) {
           href={url}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          onClick={() => {
-            getBrowserSupabase().rpc("record_play", { p_game_id: gameId, p_visitor_id: getVisitorId() }).then(() => {});
-          }}
+          onClick={() => recordPlay(gameId)}
         >
           開始遊玩
           <ExternalLink aria-hidden="true" />
