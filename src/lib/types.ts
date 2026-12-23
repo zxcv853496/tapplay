@@ -36,6 +36,8 @@ export interface Game {
   cover_url: string | null;
   preview_video_url: string | null;
   badge: Badge | null;
+  /** 是否算「新上架」（規則見 auto-badges.ts）；熱門遊戲標籤會顯示熱門，但這裡仍是 true */
+  is_new: boolean;
   is_featured: boolean;
   link_status: "ok" | "broken" | "unknown";
   link_checked_at: string | null;

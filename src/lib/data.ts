@@ -9,7 +9,7 @@ import { EMPTY_STATS, type Category, type Game, type GameDetail, type GameStats 
 const GAME_COLUMNS =
   "id, slug, title, summary, description, url, author, cover_url, preview_video_url, badge, is_featured, link_status, link_checked_at, status, created_at, updated_at, game_categories(categories(id, slug, name))";
 
-type RawGame = Omit<Game, "categories" | "stats"> & {
+type RawGame = Omit<Game, "categories" | "stats" | "is_new"> & {
   game_categories: { categories: Game["categories"][number] | null }[];
 };
 
@@ -17,6 +17,7 @@ function toGame(raw: RawGame, stats: Record<string, GameStats>): Game {
   const { game_categories, ...rest } = raw;
   return {
     ...rest,
+    is_new: false, // 要跟全站一起算，由 applyAutoBadges 填
     categories: game_categories
       .map((gc) => gc.categories)
       .filter((c): c is Game["categories"][number] => !!c)
@@ -88,7 +89,9 @@ export async function getGame(slug: string): Promise<GameDetail | null> {
   const { game_media, ...gameRaw } = raw;
   const game = toGame(gameRaw, stats);
   // 標籤要跟全站一起算（熱門是相對排名）
-  game.badge = all.find((g) => g.id === game.id)?.badge ?? null;
+  const listed = all.find((g) => g.id === game.id);
+  game.badge = listed?.badge ?? null;
+  game.is_new = listed?.is_new ?? false;
   return {
     ...game,
     media: [...game_media].sort((a, b) => a.sort_order - b.sort_order),

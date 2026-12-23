@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
 import { getAllGames, getCategories, rankGames } from "@/lib/data";
-import { pickFeatured } from "@/lib/auto-badges";
+import { pickFeatured, pickNew } from "@/lib/auto-badges";
 import { GameCard } from "@/components/game-card";
 import { Spotlight } from "@/components/spotlight";
 import { HotList } from "@/components/hot-list";
@@ -16,6 +16,36 @@ export const metadata: Metadata = {
   title: { absolute: "TapPlay｜免下載網頁遊戲推薦，點了就玩" },
   alternates: { canonical: "/", languages: { "zh-TW": "/", "x-default": "/" } },
 };
+
+/** 一排卡片：最多 5 款，依欄數藏掉多的，不會換行剩一張 */
+function GameGrid({ games }: { games: Game[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      {games.slice(0, 5).map((g, i) => (
+        <GameCard key={g.id} game={g} className={cn(i === 4 && "hidden xl:block", i === 3 && "sm:hidden lg:block")} />
+      ))}
+    </div>
+  );
+}
+
+/** 新上架遊戲：近期沒有新遊戲就整塊不顯示 */
+function NewSection({ games }: { games: Game[] }) {
+  if (games.length === 0) return null;
+  return (
+    <section className="flex flex-col gap-3" aria-labelledby="new-title">
+      <div>
+        <h2 id="new-title" className="flex items-center gap-2 text-xl font-bold tracking-tight">
+          <span className="grid size-7 place-items-center rounded-lg bg-linear-to-br from-cyan-500 to-blue-600 text-white" aria-hidden="true">
+            <Sparkles className="size-4" />
+          </span>
+          新上架遊戲
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">最近兩週剛加入的遊戲</p>
+      </div>
+      <GameGrid games={games} />
+    </section>
+  );
+}
 
 /** 分類區塊：彩色標題＋卡片網格（不用橫向捲動） */
 function CategorySection({ category, games }: { category: Category; games: Game[] }) {
@@ -40,11 +70,7 @@ function CategorySection({ category, games }: { category: Category; games: Game[
           <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-        {games.slice(0, 5).map((g, i) => (
-          <GameCard key={g.id} game={g} className={cn(i === 4 && "hidden xl:block", i === 3 && "sm:hidden lg:block")} />
-        ))}
-      </div>
+      <GameGrid games={games} />
     </section>
   );
 }
@@ -102,11 +128,13 @@ export default async function HomePage() {
         {games.length === 0 ? (
           <p className="rounded-xl border border-dashed p-10 text-center text-muted-foreground">遊戲準備上架中，晚點再來看看。</p>
         ) : (
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Spotlight games={featured} className="lg:col-span-2" />
             <HotList games={hot} />
           </div>
         )}
+
+        <NewSection games={pickNew(games)} />
 
         <ChatWall />
 
