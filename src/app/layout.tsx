@@ -40,6 +40,17 @@ const siteLd = {
     target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
     "query-input": "required name=search_term_string",
   },
+  publisher: { "@id": `${SITE_URL}/#organization` },
+};
+
+const orgLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organization`,
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/apple-icon`, width: 180, height: 180 },
+  description: "繁體中文的免下載網頁遊戲導覽站，整理介紹、截圖、排行與玩家留言。",
 };
 
 export const viewport: Viewport = {
@@ -56,6 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="zh-Hant-TW" suppressHydrationWarning className={`${inter.variable} ${notoTC.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(siteLd)} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(orgLd)} />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:ring-2 focus:ring-ring"

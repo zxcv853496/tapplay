@@ -71,7 +71,10 @@ export default async function HomePage() {
       <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 py-6 md:py-8">
         <header className="flex flex-col gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">今天想玩什麼？</h1>
+            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">
+              <span className="mb-1 block text-sm font-semibold tracking-normal text-muted-foreground">免下載網頁遊戲推薦</span>
+              今天想玩什麼？
+            </h1>
             <p className="mt-1 text-muted-foreground">收錄 {games.length} 款網頁遊戲，點開就能玩，不用下載。</p>
           </div>
           {categories.length > 0 && (

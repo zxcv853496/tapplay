@@ -12,6 +12,8 @@ import { BADGE_CLASS } from "@/lib/tones";
 import { formatCount } from "@/lib/format";
 import { absoluteUrl, breadcrumbLd, gameAliases, gameSeoDescription, gameSeoTitle, jsonLdHtml, needsAccount, withGameSuffix } from "@/lib/seo";
 import { ChevronRight } from "lucide-react";
+import { ACCOUNT_LABEL, gameGuide } from "@/lib/game-guides";
+import { topicsForGame } from "@/lib/topics";
 
 
 export async function generateStaticParams() {
@@ -70,7 +72,10 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
 
   const path = `/games/${game.slug}`;
   const aliases = gameAliases(game);
-  const account = needsAccount(game);
+  const guide = gameGuide(game.slug);
+  const account = guide?.facts.account ? guide.facts.account === "required" : needsAccount(game);
+  const topics = topicsForGame(game, all);
+  const updated = (game.updated_at ?? game.created_at).slice(0, 10);
   const primaryCat = game.categories[0];
   const images = [game.cover_url, ...game.media.filter((m) => m.kind === "image").map((m) => m.url)]
     .filter((u): u is string => !!u)
@@ -82,12 +87,15 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
     "@id": absoluteUrl(path),
     name: game.title,
     ...(aliases.length ? { alternateName: aliases } : {}),
-    description: game.description || game.summary,
+    description: guide?.intro ?? (game.description || game.summary),
     url: absoluteUrl(path),
+    datePublished: game.created_at,
+    dateModified: game.updated_at ?? game.created_at,
+    isAccessibleForFree: true,
     sameAs: game.url,
     ...(images.length ? { image: images } : {}),
     genre: game.categories.map((c) => c.name),
-    gamePlatform: ["Web browser", "PC"],
+    gamePlatform: guide?.facts.mobile ? ["Web browser", "PC", "Mobile"] : ["Web browser", "PC"],
     applicationCategory: "Game",
     operatingSystem: "Any (web browser)",
     inLanguage: "zh-TW",
@@ -97,6 +105,25 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
       { "@type": "InteractionCounter", interactionType: "https://schema.org/CommentAction", userInteractionCount: game.stats.comments },
     ],
   };
+  const faqs = [
+    {
+      q: `《${game.title}》要下載安裝嗎？`,
+      a: `不用。《${game.title}》是網頁遊戲，按「開始玩」就會在新分頁打開遊戲網站（${host}），用瀏覽器直接玩${account ? "，第一次玩需要先註冊或登入帳號。" : "。"}`,
+    },
+    ...(guide?.faqs ?? []),
+  ];
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+  const facts: { label: string; value: string }[] = [
+    { label: "平台", value: guide?.facts.mobile ? "電腦、手機瀏覽器" : "瀏覽器（免下載）" },
+    ...(guide?.facts.account ? [{ label: "帳號", value: ACCOUNT_LABEL[guide.facts.account] }] : account ? [{ label: "帳號", value: "需要註冊" }] : []),
+    ...(guide?.facts.idle ? [{ label: "掛機", value: "支援自動戰鬥／掛機" }] : []),
+    ...(guide?.facts.multiplayer ? [{ label: "多人", value: "可以和其他玩家一起玩" }] : []),
+    ...(guide?.facts.language ? [{ label: "介面語言", value: guide.facts.language }] : []),
+  ];
   const crumbs = [
     { name: "首頁", path: "/" },
     ...(primaryCat ? [{ name: primaryCat.name, path: `/category/${primaryCat.slug}` }] : []),
@@ -107,6 +134,7 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
     <div className="mx-auto max-w-7xl px-4 py-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(gameLd)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbLd(crumbs))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(faqLd)} />
       <nav aria-label="麵包屑" className="mb-4 text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-1">
           {crumbs.map((c, i) => (
@@ -161,8 +189,15 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
             <h2 id="about-title" className="mb-3 text-lg font-semibold">
               遊戲說明
             </h2>
+            {guide && <p className="mb-3 text-[15px] leading-7 font-medium">{guide.intro}</p>}
             <div className="text-[15px] leading-7 whitespace-pre-line">{game.description || game.summary}</div>
             <dl className="mt-5 grid gap-2 border-t pt-4 text-sm sm:grid-cols-[6rem_1fr]">
+              {facts.map((f) => (
+                <div key={f.label} className="contents">
+                  <dt className="text-muted-foreground">{f.label}</dt>
+                  <dd>{f.value}</dd>
+                </div>
+              ))}
               {game.author && (
                 <>
                   <dt className="text-muted-foreground">作者</dt>
@@ -175,6 +210,10 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
                   {host}
                 </a>
               </dd>
+              <dt className="text-muted-foreground">資料更新</dt>
+              <dd>
+                <time dateTime={updated}>{updated}</time>
+              </dd>
             </dl>
             {aliases.length > 0 && (
               <p className="mt-4 text-sm text-muted-foreground">
@@ -183,18 +222,51 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
             )}
           </section>
 
+          {guide && (
+            <section aria-labelledby="guide-title" className="rounded-2xl border bg-card p-5">
+              <h2 id="guide-title" className="mb-3 text-lg font-semibold">
+                《{game.title}》特色與玩法
+              </h2>
+              <ul className="list-disc space-y-1 pl-5 text-[15px] leading-7">
+                {guide.highlights.map((h) => (
+                  <li key={h}>{h}</li>
+                ))}
+              </ul>
+              <h3 className="mt-5 mb-2 font-semibold">適合誰玩</h3>
+              <p className="text-[15px] leading-7">{guide.audience}</p>
+              <h3 className="mt-5 mb-2 font-semibold">新手上手建議</h3>
+              <ol className="list-decimal space-y-1 pl-5 text-[15px] leading-7">
+                {guide.tips.map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ol>
+              {topics.length > 0 && (
+                <p className="mt-5 text-sm text-muted-foreground">
+                  收錄在：
+                  {topics.map((t, i) => (
+                    <span key={t.slug}>
+                      {i > 0 && "、"}
+                      <Link href={`/topics/${t.slug}`} className="text-foreground underline underline-offset-4">
+                        {t.name}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </section>
+          )}
+
           <section aria-labelledby="faq-title" className="rounded-2xl border bg-card p-5">
             <h2 id="faq-title" className="mb-3 text-lg font-semibold">
               常見問題
             </h2>
             <dl className="flex flex-col gap-4 text-[15px] leading-7">
-              <div>
-                <dt className="font-medium">《{game.title}》要下載安裝嗎？</dt>
-                <dd className="text-muted-foreground">
-                  不用。《{game.title}》是網頁遊戲，按上方「開始玩」就會在新分頁打開遊戲網站（{host}），用瀏覽器直接玩
-                  {account ? "，第一次玩需要先註冊或登入帳號。" : "。"}
-                </dd>
-              </div>
+              {faqs.map((f) => (
+                <div key={f.q}>
+                  <dt className="font-medium">{f.q}</dt>
+                  <dd className="text-muted-foreground">{f.a}</dd>
+                </div>
+              ))}
               <div>
                 <dt className="font-medium">《{game.title}》是什麼類型的遊戲？</dt>
                 <dd className="text-muted-foreground">
