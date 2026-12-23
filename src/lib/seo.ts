@@ -50,6 +50,9 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "red-bean-lab": ["紅豆餅遊戲", "車輪餅遊戲", "做紅豆餅", "紅豆餅 120 種結局"],
   "born-in-taiwan": ["Born in Taiwan", "台灣人生模擬器", "台灣投胎模擬器", "人生模擬器"],
   "taiwan-night-market": ["台灣夜市遊樂園", "夜市小遊戲", "撈金魚遊戲", "套圈圈遊戲", "台灣夜市遊戲"],
+  "last-elevator": ["最後のエレベーター", "The Last Elevator", "最後的電梯", "電梯恐怖遊戲", "50 樓電梯遊戲"],
+  "zangeki-tofu": ["斬撃豆腐", "Zangeki Tofu", "Slash Tofu", "豆腐遊戲", "切豆腐遊戲"],
+  "claim-your-country": ["佔領國家遊戲", "插旗遊戲", "點擊佔地遊戲", "世界地圖搶地盤遊戲", "台灣帝國遊戲"],
 };
 
 export function gameAliases(game: Pick<Game, "slug">): string[] {
