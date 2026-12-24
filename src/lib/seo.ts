@@ -57,6 +57,12 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "taiwanese-rice-ball": ["飯糰遊戲", "台式安眠藥", "早餐店遊戲", "包飯糰遊戲", "雪莉小遊戲"],
   "chihuahua-simulator": ["吉娃娃遊戲", "狗狗模擬器", "Chihuahua Simulator", "吉娃娃模擬"],
   "ride-world": ["騎單車遊戲", "台北單車遊戲", "腳踏車遊戲", "Ride World", "RUSIRU"],
+  colormatching: ["調色遊戲", "混色遊戲", "絕對色感遊戲", "Colormixing", "Color Mixing"],
+  "chalk-dodge": ["躲粉筆遊戲", "閃粉筆遊戲", "老師丟粉筆遊戲", "チョーク避け", "Chalk Dodge"],
+  "initial-p": ["布丁頭文字", "送布丁遊戲", "布丁甩尾", "布丁遊戲", "Initial P"],
+  hitotsubu: ["磨寶石遊戲", "寶石研磨遊戲", "磨石頭遊戲", "Hitotsubu", "宝石を磨くゲーム"],
+  "hamster-night": ["倉鼠模擬器", "倉鼠遊戲", "當一晚倉鼠", "Hamster Simulator"],
+  "eye-drops-from-space": ["宇宙點眼藥水", "外太空點眼藥水", "滴眼藥水遊戲", "宇宙から目薬", "Eye Drops from Space"],
   "chef-license": ["中餐丙級模擬器", "中餐丙級遊戲", "中餐烹調丙級", "丙級術科模擬", "熟能生巧"],
 };
 
