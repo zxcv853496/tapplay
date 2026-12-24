@@ -156,7 +156,7 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
       {/* 電腦版：右欄最上面放標題與「開始遊玩」，不用捲動就看得到；手機版依序是圖片、標題、說明、留言 */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_1fr]">
         <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-          <MediaGallery media={game.media} title={game.title} cover={game.cover_url} />
+          <MediaGallery media={game.media} title={game.title} cover={game.cover_url} previewVideo={game.preview_video_url} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1 lg:rounded-2xl lg:border lg:bg-card lg:p-5">
