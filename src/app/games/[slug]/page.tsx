@@ -153,38 +153,41 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
           ))}
         </ol>
       </nav>
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="flex min-w-0 flex-col gap-6">
+      {/* 電腦版：右欄最上面放標題與「開始遊玩」，不用捲動就看得到；手機版依序是圖片、標題、說明、留言 */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_1fr]">
+        <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <MediaGallery media={game.media} title={game.title} cover={game.cover_url} />
+        </div>
 
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap items-center gap-2">
-              {game.badge && (
-                <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${BADGE_CLASS[game.badge]}`}>{BADGE_LABEL[game.badge]}</span>
-              )}
-              {game.categories.map((c) => (
-                <Link key={c.id} href={`/category/${c.slug}`} className="rounded-md border px-2 py-0.5 text-xs hover:bg-accent">
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-            <h1 className="text-3xl font-bold tracking-tight text-balance">{game.title}</h1>
-            <p className="text-lg text-muted-foreground">{game.summary}</p>
-            <div className="flex flex-wrap items-start gap-2">
-              <PlayButton gameId={game.id} url={game.url} />
-              <LikeButton gameId={game.id} initialCount={game.stats.likes} />
-              <ShareButton title={game.title} path={`/games/${game.slug}`} />
-            </div>
-            <StatusLight
-              health={game.link_status === "broken" ? "down" : game.link_status === "ok" && game.status === "active" ? "up" : "unknown"}
-              checkedAt={game.link_checked_at}
-            />
-            <p className="text-sm text-muted-foreground">
-              已被開啟 <span className="tabular-nums">{formatCount(game.stats.plays)}</span> 次 · 本週{" "}
-              <span className="tabular-nums">{formatCount(game.stats.plays_week)}</span> 次
-            </p>
+        <div className="flex min-w-0 flex-col gap-4 lg:col-start-2 lg:row-start-1 lg:rounded-2xl lg:border lg:bg-card lg:p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            {game.badge && (
+              <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${BADGE_CLASS[game.badge]}`}>{BADGE_LABEL[game.badge]}</span>
+            )}
+            {game.categories.map((c) => (
+              <Link key={c.id} href={`/category/${c.slug}`} className="rounded-md border px-2 py-0.5 text-xs hover:bg-accent">
+                {c.name}
+              </Link>
+            ))}
           </div>
+          <h1 className="text-3xl font-bold tracking-tight text-balance">{game.title}</h1>
+          <p className="text-lg text-muted-foreground">{game.summary}</p>
+          <div className="flex flex-wrap items-start gap-2">
+            <PlayButton gameId={game.id} url={game.url} />
+            <LikeButton gameId={game.id} initialCount={game.stats.likes} />
+            <ShareButton title={game.title} path={`/games/${game.slug}`} />
+          </div>
+          <StatusLight
+            health={game.link_status === "broken" ? "down" : game.link_status === "ok" && game.status === "active" ? "up" : "unknown"}
+            checkedAt={game.link_checked_at}
+          />
+          <p className="text-sm text-muted-foreground">
+            已被開啟 <span className="tabular-nums">{formatCount(game.stats.plays)}</span> 次 · 本週{" "}
+            <span className="tabular-nums">{formatCount(game.stats.plays_week)}</span> 次
+          </p>
+        </div>
 
+        <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-3">
           <section aria-labelledby="about-title" className="rounded-2xl border bg-card p-5">
             <h2 id="about-title" className="mb-3 text-lg font-semibold">
               遊戲說明
@@ -315,7 +318,7 @@ async function GameContent({ params }: Pick<PageProps<"/games/[slug]">, "params"
           </section>
         </div>
 
-        <div className="lg:sticky lg:top-20 lg:self-start">
+        <div className="min-w-0 lg:sticky lg:top-20 lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:self-start">
           <CommentsPanel gameId={game.id} />
         </div>
       </div>

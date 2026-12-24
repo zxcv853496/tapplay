@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { User } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import { getVisitorId } from "@/lib/visitor";
+import { getVisitorId, isBot } from "@/lib/visitor";
 import type { Profile } from "@/lib/types";
 
 interface AuthState {
@@ -65,8 +65,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         toast.error("Google 登入沒有完成，請再試一次");
       }
     }
-    // 每日不重複訪客
-    supabase.rpc("record_visit", { p_visitor_id: getVisitorId() }).then(() => {});
+    // 每日不重複訪客（爬蟲不算）
+    if (!isBot()) supabase.rpc("record_visit", { p_visitor_id: getVisitorId() }).then(() => {});
     return () => sub.subscription.unsubscribe();
   }, [supabase, loadProfile]);
 

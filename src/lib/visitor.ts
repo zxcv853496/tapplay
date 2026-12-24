@@ -15,3 +15,9 @@ export function getVisitorId(): string {
     return crypto.randomUUID();
   }
 }
+
+/** 搜尋引擎爬蟲、連結預覽與自動化瀏覽器也會執行網頁程式，不能算成訪客 */
+export function isBot(): boolean {
+  const ua = navigator.userAgent.replace(/cubot/gi, ""); // CUBOT 是手機品牌，不是爬蟲
+  return navigator.webdriver === true || /bot\b|crawl|spider|slurp|headless|lighthouse|facebookexternalhit|google-inspectiontool|googleother|bingpreview/i.test(ua);
+}

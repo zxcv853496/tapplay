@@ -34,11 +34,11 @@ export function StatusLight({ health, checkedAt }: { health: "up" | "down" | "un
 
 export function PlayButton({ gameId, url }: { gameId: string; url: string }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-1.5 lg:w-full">
       <Button
         asChild
         size="lg"
-        className="h-12 w-full bg-brand text-base text-brand-foreground hover:bg-brand/90 sm:w-auto sm:px-8"
+        className="h-12 w-full bg-brand text-base text-brand-foreground hover:bg-brand/90 sm:w-auto sm:px-8 lg:w-full"
       >
         <a
           href={url}
