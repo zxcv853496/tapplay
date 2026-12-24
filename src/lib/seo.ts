@@ -53,6 +53,9 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "last-elevator": ["最後のエレベーター", "The Last Elevator", "最後的電梯", "電梯恐怖遊戲", "50 樓電梯遊戲"],
   "zangeki-tofu": ["斬撃豆腐", "Zangeki Tofu", "Slash Tofu", "豆腐遊戲", "切豆腐遊戲"],
   "claim-your-country": ["佔領國家遊戲", "插旗遊戲", "點擊佔地遊戲", "世界地圖搶地盤遊戲", "台灣帝國遊戲"],
+  "moldy-tofu": ["豆腐乳遊戲", "腐乳遊戲", "做豆腐乳模擬器", "雪莉小遊戲"],
+  "taiwanese-rice-ball": ["飯糰遊戲", "台式安眠藥", "早餐店遊戲", "包飯糰遊戲", "雪莉小遊戲"],
+  "chihuahua-simulator": ["吉娃娃遊戲", "狗狗模擬器", "Chihuahua Simulator", "吉娃娃模擬"],
   "ride-world": ["騎單車遊戲", "台北單車遊戲", "腳踏車遊戲", "Ride World", "RUSIRU"],
   "chef-license": ["中餐丙級模擬器", "中餐丙級遊戲", "中餐烹調丙級", "丙級術科模擬", "熟能生巧"],
 };
