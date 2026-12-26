@@ -57,6 +57,7 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "taiwanese-rice-ball": ["飯糰遊戲", "台式安眠藥", "早餐店遊戲", "包飯糰遊戲", "雪莉小遊戲"],
   "chihuahua-simulator": ["吉娃娃遊戲", "狗狗模擬器", "Chihuahua Simulator", "吉娃娃模擬"],
   "bento-simulator": ["做便當遊戲", "便當遊戲", "擺便當遊戲", "おべんとうシミュレーター", "こすくまくん"],
+  "pickle-rush": ["匹克球遊戲", "匹克球網頁遊戲", "匹克球線上遊戲", "匹克沖沖", "匹克冲冲", "Pickleball 遊戲", "Alien AI Studio"],
   "free-judge": ["恐龍法官遊戲", "法官模擬器", "法官遊戲", "好きに裁ける裁判官", "けいゲームズ"],
   "noodle-lab": ["煮泡麵遊戲", "泡麵研究所", "泡麵模擬器", "泡泡麵遊戲", "深夜超商"],
   "taipei-bus": ["公車模擬器", "台北公車遊戲", "搭公車遊戲", "臺北公車", "Taipei Bus"],
