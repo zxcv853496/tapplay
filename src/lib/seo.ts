@@ -66,6 +66,7 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "taipei-bus": ["公車模擬器", "台北公車遊戲", "搭公車遊戲", "臺北公車", "Taipei Bus"],
   "dog-days": ["狗狗搗蛋日記", "汪不是我幹的", "狗狗搗蛋遊戲", "當狗的遊戲", "Dog Days"],
   "cymbal-orchestra": ["敲鈸遊戲", "管弦樂團敲鈸", "奇妙美術館", "シンバル ゲーム", "Museum of the Bizarre"],
+  "taiwan-night-ride": ["世界夜騎", "夜騎遊戲", "重機遊戲", "台北夜騎", "騎車模擬器", "Taiwan Night Ride", "World Night Ride"],
   "ride-world": ["騎單車遊戲", "台北單車遊戲", "腳踏車遊戲", "Ride World", "RUSIRU"],
   colormatching: ["調色遊戲", "混色遊戲", "絕對色感遊戲", "Colormixing", "Color Mixing"],
   "chalk-dodge": ["躲粉筆遊戲", "閃粉筆遊戲", "老師丟粉筆遊戲", "チョーク避け", "Chalk Dodge"],
