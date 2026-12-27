@@ -8,8 +8,8 @@ import type { Badge, Game } from "@/lib/types";
  * - 新上架：上架 NEW_DAYS 天內。開站當天那一批不算（不然全站都是新上架），
  *   之後陸續加進來的才會掛。首頁「新上架遊戲」區塊用同一個規則（pickNew）。
  * - 重大更新：無法從數據判斷，仍沿用資料庫 badge = "update" 手動設定。
- * - 首頁精選大圖：有封面的遊戲依總分排序，排除已在「本週熱門」的；
- *   達到 FEATURE_MIN_SCORE 的不夠 FEATURE_COUNT 款時，用資料庫 is_featured 補位，再用最新上架補。
+ * - 首頁精選大圖：FEATURE_PINNED 固定排最前面，接著放「本週熱門」（本週有人玩的，依名次）；
+ *   不夠 FEATURE_COUNT 款時依總分、資料庫 is_featured、最新上架的順序補。
  */
 export const HOT_TOP = 3;
 export const HOT_MIN_WEEK_SCORE = 10;
@@ -18,6 +18,8 @@ export const NEW_DAYS = 14;
 const LAUNCH_BATCH_MS = 24 * 60 * 60 * 1000;
 export const FEATURE_COUNT = 5;
 export const FEATURE_MIN_SCORE = 10;
+/** 固定排在精選大圖最前面的遊戲（slug），不看數據 */
+export const FEATURE_PINNED = ["pickle-rush"];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -62,10 +64,9 @@ export function pickNew(games: Game[]): Game[] {
     );
 }
 
-/** 首頁精選大圖要放的遊戲 */
-export function pickFeatured(games: Game[], exclude: Game[] = []): Game[] {
-  const excluded = new Set(exclude.map((g) => g.id));
-  const pool = games.filter((g) => g.cover_url && !excluded.has(g.id));
+/** 首頁精選大圖要放的遊戲；hot 是依名次排好的本週熱門 */
+export function pickFeatured(games: Game[], hot: Game[] = []): Game[] {
+  const pool = games.filter((g) => g.cover_url);
   const picked: Game[] = [];
   const add = (list: Game[]) => {
     for (const g of list) {
@@ -74,6 +75,8 @@ export function pickFeatured(games: Game[], exclude: Game[] = []): Game[] {
     }
   };
 
+  add(FEATURE_PINNED.flatMap((slug) => pool.filter((g) => g.slug === slug)));
+  add(hot.filter((g) => g.cover_url && g.stats.score_week > 0));
   add(
     pool
       .filter((g) => g.stats.score >= FEATURE_MIN_SCORE)

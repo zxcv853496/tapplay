@@ -78,8 +78,7 @@ function CategorySection({ category, games }: { category: Category; games: Game[
 export default async function HomePage() {
   const [games, categories] = await Promise.all([getAllGames(), getCategories()]);
   const hot = rankGames(games, "week").slice(0, 5);
-  // 本週有人玩才排除熱門榜，避免開站初期把精選吃光
-  const featured = pickFeatured(games, hot.filter((g) => g.stats.score_week > 0));
+  const featured = pickFeatured(games, hot);
   const byCategory = categories.map((c) => ({
     category: c,
     games: rankGames(
