@@ -64,6 +64,7 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "taipei-main-station": ["台北車站遊戲", "北車遊戲", "板南線月台漫遊", "捷運模擬器", "北捷遊戲", "台北車站 BL12"],
   "carpet-cleaning": ["洗地毯遊戲", "洗地毯模擬器", "地毯清洗遊戲", "まっくろじゅうたん洗い屋", "Asobi Lounge"],
   "oil-restorer": ["修油畫遊戲", "油畫調色遊戲", "調色遊戲", "修畫遊戲", "SMALLDESIRE"],
+  starbeast: ["轉珠遊戲", "轉珠網頁遊戲", "轉珠 RPG", "星獸連珠網頁版", "星獸連線", "星獸轉珠", "消除遊戲", "Alien AI Studio"],
   "free-judge": ["恐龍法官遊戲", "法官模擬器", "法官遊戲", "好きに裁ける裁判官", "けいゲームズ"],
   "noodle-lab": ["煮泡麵遊戲", "泡麵研究所", "泡麵模擬器", "泡泡麵遊戲", "深夜超商"],
   "taipei-bus": ["公車模擬器", "台北公車遊戲", "搭公車遊戲", "臺北公車", "Taipei Bus"],
