@@ -1020,6 +1020,18 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
     ],
     facts: { account: "optional", mobile: true, language: "繁體中文", multiplayer: true },
   },
+  "junior-high-day": {
+    intro:
+      "《國中一日》是回到台灣國中教室過一天的 3D 網頁遊戲，從早自習、上課傳紙條、抬餐桶打菜到掃地放學都能親身體驗，不用登入就能玩。",
+    highlights: ["走廊、黑板、吊扇和制服，台灣國中的樣子都還原了", "上課可以傳紙條、玩橡皮擦大戰，但老師會轉頭", "中午抬餐桶打菜、趴著午休，還會突然小考", "學力、體力、人緣、導師印象四項表現都會記錄"],
+    audience: "懷念國中生活、想跟老同學一起回味，或沒讀過台灣國中想體驗看看的人。",
+    tips: ["電腦用 WASD 走路、滑鼠轉頭，按 E 互動、空白鍵做眼前的動作。", "左上角的便條紙會列出現在要做的事。", "手機建議橫著拿，看得比較清楚；不想玩的段落可以按 X 跳過。"],
+    faqs: [
+      { q: "國中一日就是 Threads 上的國中生活體驗嗎？", a: "是，網友分享的國中生活體驗就是 Rush Game 上的《國中一日》，遊戲裡的人物和學校都是虛構的。" },
+      { q: "國中一日要註冊或下載嗎？", a: "都不用，打開網頁按「立即遊玩」，等載入完就能開始上學。" },
+    ],
+    facts: { account: "none", mobile: true },
+  },
   "first-person-baseball": {
     intro:
       "《第一視角棒球》（First-Person Baseball）是用球員視角打棒球的 3D 網頁遊戲，可以當打者、投手，也能當裁判，打開網頁就能免費玩。",
