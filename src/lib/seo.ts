@@ -58,6 +58,8 @@ export const GAME_ALIASES: Record<string, string[]> = {
   "chihuahua-simulator": ["吉娃娃遊戲", "狗狗模擬器", "Chihuahua Simulator", "吉娃娃模擬"],
   "bento-simulator": ["做便當遊戲", "便當遊戲", "擺便當遊戲", "おべんとうシミュレーター", "こすくまくん"],
   "pickle-rush": ["匹克球遊戲", "匹克球網頁遊戲", "匹克球線上遊戲", "匹克沖沖", "匹克冲冲", "Pickleball 遊戲", "Alien AI Studio"],
+  "curry-maker": ["咖哩遊戲", "煮咖哩遊戲", "咖哩飯模擬器", "做咖喱", "カレー作り"],
+  "long-potato": ["螺旋薯塔製造機", "旋風馬鈴薯遊戲", "切薯仔馬拉松", "削馬鈴薯遊戲", "ぐるぐるポテトメーカー"],
   "junior-high-day": ["國中生活體驗", "國中模擬器", "校園模擬遊戲", "國中生模擬器", "A Day in Junior High"],
   "first-person-baseball": ["棒球遊戲", "打者視角遊戲", "棒球打擊模擬器", "裁判模擬器", "First-Person Baseball"],
   "old-computers": ["復古電腦模擬器", "Windows XP 模擬器", "舊電腦模擬器", "Nokia 3310 模擬器", "懷舊電腦遊戲"],
